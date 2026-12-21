@@ -1,0 +1,30 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# GRID & proprietary esports data guard (NEVER commit GRID datasets)
+data/grid/
+grid-data/
+.local-data/
+stl-hackathon-2026-grid-starter/
+*grid*.json
+*grid*.jsonl
+*grid*.csv
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+
+# OS & editor scratch
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

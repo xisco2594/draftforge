@@ -1,0 +1,355 @@
+import { useEffect, useMemo, useState } from "react";
+import { championViews, currentTeams, seriesScoreLine, poolReports } from "../../app/selectors.ts";
+import { championName, teamName } from "../../app/dataset.ts";
+import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
+import { ROLES, type FearlessMode, type GameDraftState, type Role, type SeriesFormat, type Side } from "../../engine/types.ts";
+import { parseSavedSeries, serializeSeries } from "../../io/seriesFile.ts";
+import { downloadText, readFileText } from "../download.ts";
+import { Badge, Card, Glyph } from "../kit.tsx";
+import { useStore } from "../store.tsx";
+
+const FORMATS: readonly SeriesFormat[] = ["bo1", "bo3", "bo5"];
+const FEARLESS: readonly { id: FearlessMode; label: string }[] = [
+  { id: "shared", label: "Shared (hard): picks are locked for both teams" },
+  { id: "per_team", label: "Per team (soft): picks are locked for the team that played them" },
+  { id: "off", label: "Off: standard draft" },
+];
+
+function SeriesSetup() {
+  const { state, dispatch } = useStore();
+  const ds = state.dataset;
+  const [format, setFormat] = useState<SeriesFormat>(state.series.config.format);
+  const [fearless, setFearless] = useState<FearlessMode>(state.series.config.fearlessMode);
+  const [patch, setPatch] = useState(state.series.patch);
+  const [our, setOur] = useState(state.ourTeamId);
+  const [rival, setRival] = useState(state.rivalTeamId);
+  const [ourSide, setOurSide] = useState<Side>("blue");
+  const patches = ds.patches.length > 0 ? ds.patches : [state.series.patch];
+  return (
+    <Card title="Series setup" actions={<Badge tone="grey">{state.series.seriesId}</Badge>}>
+      <form
+        className="grid-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          dispatch({ type: "newSeries", input: { format, fearlessMode: fearless, patch, ourTeamId: our, rivalTeamId: rival, ourSide } });
+        }}
+      >
+        <label>
+          Format
+          <select value={format} onChange={(e) => setFormat(e.target.value as SeriesFormat)}>
+            {FORMATS.map((f) => (
+              <option key={f} value={f}>
+                {f === "bo1" ? "Bo1" : f === "bo3" ? "Bo3" : "Bo5"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Fearless mode
+          <select value={fearless} onChange={(e) => setFearless(e.target.value as FearlessMode)}>
+            {FEARLESS.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Patch
+          <select value={patch} onChange={(e) => setPatch(e.target.value)}>
+            {patches.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Our team
+          <select value={our} onChange={(e) => setOur(e.target.value)}>
+            {ds.roster.teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Rival team
+          <select value={rival} onChange={(e) => setRival(e.target.value)}>
+            {ds.roster.teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Our side in Game 1
+          <select value={ourSide} onChange={(e) => setOurSide(e.target.value as Side)}>
+            <option value="blue">Blue</option>
+            <option value="red">Red</option>
+          </select>
+        </label>
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary">
+            Start new series
+          </button>
+          <span className="muted">Starting a new series discards the current one (use Save JSON first).</span>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function GameCard({ game, index }: { game: GameDraftState; index: number }) {
+  const { state } = useStore();
+  const ds = state.dataset;
+  const isCurrent = index === state.series.currentGameIndex;
+  const slots = state.series.config.draftOrder;
+  const sideBlock = (side: Side) => {
+    const teamId = side === "blue" ? game.blueTeamId : game.redTeamId;
+    const bans = game.actions.filter((a) => a.side === side && a.action === "ban");
+    const picks = game.actions.filter((a) => a.side === side && a.action === "pick");
+    const banSlots = slots.filter((s) => s.side === side && s.action === "ban").length;
+    const pickSlots = slots.filter((s) => s.side === side && s.action === "pick").length;
+    const cell = (a: { championId: string } | undefined, key: string, extra?: string) => {
+      const champ = a ? ds.roster.championsById.get(a.championId) : undefined;
+      return (
+        <li key={key} className={champ ? "slot filled" : "slot"} title={champ ? champ.name : "empty"}>
+          {champ ? <Glyph champion={champ} size={34} /> : <span className="slot-empty" aria-label="empty slot" />}
+          {champ && <span className="slot-name">{champ.name}</span>}
+          {extra && champ && <span className="slot-role">{extra}</span>}
+        </li>
+      );
+    };
+    return (
+      <div className={`side side-${side}`}>
+        <h4>
+          <span className={`side-dot dot-${side}`} aria-hidden="true" /> {side === "blue" ? "Blue" : "Red"} - {teamName(ds, teamId)}
+          {game.winnerSide === side && <Badge tone="green">Winner</Badge>}
+        </h4>
+        <div className="slot-label">Bans</div>
+        <ul className="slots">{Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`))}</ul>
+        <div className="slot-label">Picks</div>
+        <ul className="slots">{Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role))}</ul>
+      </div>
+    );
+  };
+  return (
+    <div className={isCurrent ? "game-card current" : "game-card"} aria-current={isCurrent ? "true" : undefined}>
+      <h3>
+        Game {game.gameNumber} {isCurrent && <Badge tone="amber">current</Badge>}{" "}
+        <span className="muted">
+          {game.actions.length}/{slots.length} actions
+        </span>
+      </h3>
+      <div className="sides">
+        {sideBlock("blue")}
+        {sideBlock("red")}
+      </div>
+    </div>
+  );
+}
+
+function DraftOrderStrip() {
+  const { state } = useStore();
+  const { game, nextSlot } = currentTeams(state);
+  return (
+    <ol className="order-strip" aria-label="Draft order">
+      {state.series.config.draftOrder.map((s) => {
+        const done = game.actions.length >= s.order;
+        const next = nextSlot?.order === s.order;
+        return (
+          <li
+            key={s.order}
+            className={`order-chip side-${s.side} ${done ? "done" : ""} ${next ? "next" : ""}`}
+            aria-current={next ? "step" : undefined}
+            title={`${s.order}. ${s.side} ${s.action}`}
+          >
+            <span className="order-n">{s.order}</span>
+            {s.side === "blue" ? "B" : "R"} {s.action}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ChampionPicker() {
+  const { state, dispatch } = useStore();
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState<Role | "all">("all");
+  const views = useMemo(() => championViews(state), [state]);
+  const { nextSlot } = currentTeams(state);
+  const q = query.trim().toLowerCase();
+  const shown = views.filter((v) => (role === "all" || v.champion.primaryRole === role) && (q === "" || v.champion.name.toLowerCase().includes(q)));
+  const lockedCount = views.filter((v) => v.lockedFor.length > 0).length;
+  return (
+    <Card
+      title={
+        nextSlot
+          ? `Choose champion: ${nextSlot.side === "blue" ? "Blue" : "Red"} ${nextSlot.action} (step ${nextSlot.order}/${state.series.config.draftOrder.length})`
+          : "Draft complete"
+      }
+      actions={<Badge tone={lockedCount > 0 ? "amber" : "grey"}>{lockedCount} Fearless-locked</Badge>}
+    >
+      <div className="picker-tools">
+        <input type="search" aria-label="Search champion" placeholder="Search champion..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        <select aria-label="Filter by role" value={role} onChange={(e) => setRole(e.target.value as Role | "all")}>
+          <option value="all">All roles</option>
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
+      </div>
+      <ul className="champ-grid">
+        {shown.map((v) => {
+          const disabled = v.status.kind !== "available";
+          const cls = ["champ", v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].join(" ");
+          const lockText =
+            v.lockedFor.length === 2 ? "LOCKED (both)" : v.lockedFor[0] === "blue" ? "LOCKED (Blue)" : v.lockedFor[0] === "red" ? "LOCKED (Red)" : "";
+          return (
+            <li key={v.champion.id}>
+              <button
+                type="button"
+                className={cls}
+                disabled={disabled}
+                onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
+                title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
+                aria-label={`${v.champion.name}, ${v.champion.primaryRole}${lockText ? ", " + lockText : ""}${v.status.kind === "used" ? ", used in this game" : ""}`}
+              >
+                <Glyph champion={v.champion} size={40} />
+                <span className="champ-name">{v.champion.name}</span>
+                <span className="champ-meta">{v.champion.primaryRole}</span>
+                {lockText && (
+                  <span className="lock-tag">
+                    {lockText}
+                    {v.pickedInGame ? ` G${v.pickedInGame}` : ""}
+                  </span>
+                )}
+                {v.status.kind === "used" && <span className="lock-tag used-tag">USED</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+export function BoardView() {
+  const { state, dispatch } = useStore();
+  const { game, blueTeam, redTeam, nextSlot } = currentTeams(state);
+  const score = getSeriesScore(state.series);
+  const ds = state.dataset;
+  const complete = !nextSlot;
+  const alerts = useMemo(() => {
+    const p = poolReports(state);
+    return [...p.blue.collapseAlerts, ...p.red.collapseAlerts];
+  }, [state]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) {
+        e.preventDefault();
+        dispatch({ type: "undo" });
+      } else if (k === "y" || (k === "z" && e.shiftKey)) {
+        e.preventDefault();
+        dispatch({ type: "redo" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dispatch]);
+
+  async function onLoad(file: File | undefined) {
+    if (!file) return;
+    const text = await readFileText(file);
+    const res = parseSavedSeries(text, new Set(ds.roster.championsById.keys()), new Set(ds.roster.teamsById.keys()));
+    if (res.ok) dispatch({ type: "loadSaved", saved: res.saved });
+    else dispatch({ type: "notice", notice: { kind: "error", text: `Cannot load series: ${res.errors.join(" ")}` } });
+  }
+
+  return (
+    <div className="stack">
+      <SeriesSetup key={`${state.seriesCounter}|${ds.label}`} />
+      <Card
+        title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}
+        actions={
+          <div className="btn-row">
+            <button type="button" className="btn" onClick={() => dispatch({ type: "undo" })} disabled={state.series.history.length === 0} title="Ctrl+Z">
+              Undo
+            </button>
+            <button type="button" className="btn" onClick={() => dispatch({ type: "redo" })} disabled={state.series.future.length === 0} title="Ctrl+Y">
+              Redo
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                downloadText(
+                  `draftforge-series-${state.series.seriesId}.json`,
+                  "application/json",
+                  serializeSeries({ series: state.series, ourTeamId: state.ourTeamId, rivalTeamId: state.rivalTeamId, datasetKind: ds.kind, datasetLabel: ds.label })
+                )
+              }
+            >
+              Save JSON
+            </button>
+            <label className="btn file-btn">
+              Load JSON
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={(e) => {
+                  void onLoad(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+        }
+      >
+        <p className="scoreline">
+          <strong>{seriesScoreLine(state)}</strong> - Game {game.gameNumber} of up to {maxGamesForFormat(state.series.config.format)} - Blue {blueTeam.name} vs Red {redTeam.name}
+          {score.finished && <Badge tone="green">Series finished</Badge>}
+        </p>
+        {alerts.length > 0 && (
+          <div className="alert alert-amber" role="status">
+            <strong>Pool pressure alert:</strong> {alerts.length} role(s) at or below 3 viable champions. See the Pool Pressure view.
+          </div>
+        )}
+        <DraftOrderStrip />
+        {complete && !score.finished && game.winnerSide === undefined && (
+          <div className="alert alert-cyan" role="status">
+            <strong>Draft complete.</strong> Record the winner to lock this game's picks and start the next one:
+            <span className="btn-row">
+              <button type="button" className="btn btn-blue" onClick={() => dispatch({ type: "completeGame", winner: "blue" })}>
+                {blueTeam.name} (Blue) won
+              </button>
+              <button type="button" className="btn btn-red" onClick={() => dispatch({ type: "completeGame", winner: "red" })}>
+                {redTeam.name} (Red) won
+              </button>
+            </span>
+          </div>
+        )}
+        <div className="games">
+          {state.series.games.map((g, i) => (
+            <GameCard key={g.gameNumber} game={g} index={i} />
+          ))}
+        </div>
+      </Card>
+      {!(score.finished && complete) && <ChampionPicker />}
+      <p className="muted">
+        Picked in earlier games (Fearless-locked as the mode dictates): {Array.from(new Set(state.series.games.slice(0, state.series.currentGameIndex).flatMap((g) => g.actions.filter((a) => a.action === "pick").map((a) => championName(ds, a.championId))))).join(", ") || "none yet"}.
+      </p>
+    </div>
+  );
+}

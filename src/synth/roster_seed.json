@@ -1,0 +1,59 @@
+{
+  "champions": {
+    "top": ["Vorgath", "Krynnis", "Boulderax", "Threnwal", "Grimhollow", "Zarvok", "Ironquill", "Marrowfang", "Duskbriar", "Oblivix", "Stonelorn", "Hollowgrist"],
+    "jungle": ["Skryve", "Nyxora", "Veldrake", "Thornix", "Gloomhar", "Quellith", "Sablemaw", "Wyrmling", "Fenwick", "Ashvora", "Cinderpaw", "Draventh"],
+    "mid": ["Aelira", "Zenthos", "Myrravel", "Solivane", "Pyrraxis", "Nethara", "Vexilune", "Cindralis", "Orbiquis", "Lumenari", "Sorrowyn", "Aetherisk"],
+    "bot": ["Rivelox", "Sylthra", "Kestrelis", "Vantari", "Brightfen", "Zephrine", "Cordvane", "Halcyx", "Mistrali", "Quiverin", "Sunwake", "Talonreeve"],
+    "support": ["Wisthara", "Orenval", "Sanctiqua", "Blessowyn", "Veilmora", "Gracethel", "Aurevane", "Lullavex", "Kindrelis", "Hymnora", "Tidewhisper", "Palluvane"]
+  },
+  "teams": [
+    {
+      "id": "team-01",
+      "name": "Void Sentinels",
+      "tag": "VDS",
+      "players": { "top": "Runeclad", "jungle": "Skitterbyte", "mid": "Halcyonic", "bot": "Peregrine", "support": "Mistveil" }
+    },
+    {
+      "id": "team-02",
+      "name": "Ember Covenant",
+      "tag": "EMB",
+      "players": { "top": "Grimhold", "jungle": "Vexfang", "mid": "Solarquin", "bot": "Driftlock", "support": "Aurelane" }
+    },
+    {
+      "id": "team-03",
+      "name": "Frost Meridian",
+      "tag": "FRM",
+      "players": { "top": "Bastionkril", "jungle": "Wolvenhart", "mid": "Glacivane", "bot": "Snowquill", "support": "Hollowmere" }
+    },
+    {
+      "id": "team-04",
+      "name": "Neon Revenant",
+      "tag": "NRV",
+      "players": { "top": "Circuitmaw", "jungle": "Bytehowl", "mid": "Synthrax", "bot": "Voltcrest", "support": "Pixelwraith" }
+    },
+    {
+      "id": "team-05",
+      "name": "Obsidian Tide",
+      "tag": "OBS",
+      "players": { "top": "Stonewarden", "jungle": "Deepmourn", "mid": "Tidecaller", "bot": "Brinewhisper", "support": "Abyssalyn" }
+    },
+    {
+      "id": "team-06",
+      "name": "Solar Vanguard",
+      "tag": "SLV",
+      "players": { "top": "Dawnbreaker", "jungle": "Radiantix", "mid": "Zenithar", "bot": "Flarewing", "support": "Lumenkeep" }
+    },
+    {
+      "id": "team-07",
+      "name": "Thorn Dynasty",
+      "tag": "THD",
+      "players": { "top": "Bramblejaw", "jungle": "Rootsnare", "mid": "Verdanthe", "bot": "Nettlevane", "support": "Sporelight" }
+    },
+    {
+      "id": "team-08",
+      "name": "Phantom Accord",
+      "tag": "PHA",
+      "players": { "top": "Wraithbound", "jungle": "Spectralisk", "mid": "Umbrafen", "bot": "Shadequill", "support": "Gloamhymn" }
+    }
+  ]
+}

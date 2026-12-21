@@ -1,0 +1,3 @@
+#!/bin/sh
+# DraftForge pre-commit: never commit GRID data or third-party image assets.
+node scripts/ip-scan.mjs && node scripts/data-guard.mjs
