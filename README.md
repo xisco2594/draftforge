@@ -42,21 +42,59 @@ CSV header: `series_id,game_no,patch,blue_team,red_team,winner_side,order,side,a
 - `.githooks/pre-commit` runs both (enable with `git config core.hooksPath .githooks`).
 - `vite.config.ts` uses `base: './'` so the build works from a GitHub Pages sub-path.
 
-## Development & Verification
+## Run and verify locally
+
+Requires Node.js 22 or newer.
 
 ```bash
-npm install
-npx tsc --noEmit
-npm test
-npm run check:guards
-npm run build
+npm ci
+npm run dev            # Vite dev server
+npx tsc --noEmit       # strict TypeScript check
+npm test               # Vitest unit + fast-check property tests
+npm run check:guards   # anti-copyright + GRID data guards
+npm run build          # tsc --noEmit && vite build -> dist/
+npm run preview        # serve dist/ locally
 ```
+
+`npm run check` runs the four verification steps in sequence.
 
 Verify the GRID `.gitignore` guard:
 
 ```bash
 git check-ignore -v data/grid/sample.json
 ```
+
+## Data: synthetic pack, DF v1 importer, optional local GRID use
+
+- **Synthetic pack (default).** `src/synth/` generates a fictional dataset from a fixed PRNG seed: the same seed always gives the same 60 champions, 8 teams, 40 players and series history. Some tendencies are planted on purpose (for example a team that strongly bans one champion in the first ban phase) so the engine's statistics can be tested against a known signal. The numbers are not real match results and the Draft Edge model is not a prediction of real games; the UI labels it "Model on synthetic data".
+- **DF v1 importer.** The Data view (`#/data`) imports JSON or CSV in the DraftForge v1 format described above, validated with zod. Parsing happens in the browser; there is no backend and imported data is not uploaded anywhere.
+- **Optional local GRID use.** DraftForge ships no GRID data and has no GRID-specific loader. Someone who holds their own GRID data under its own terms can convert it locally to DF v1 and import it in their browser. Those files must stay outside git: the `.gitignore` entries, `scripts/data-guard.mjs` and `.githooks/pre-commit` exist to block them. Do not commit or deploy GRID data.
+
+## Screenshots
+
+All screenshots use the synthetic pack.
+
+| | |
+|---|---|
+| ![Series Board, Game 2 with Fearless locks](docs/screens/board-game2-locks.png) | ![Pool Pressure](docs/screens/pool.png) |
+| Series Board: Game 2 with Fearless locks | Pool Pressure: alert at 3 or fewer viable champions |
+| ![Tendencies with evidence drawer](docs/screens/tendencies-evidence.png) | ![What-if with insufficient sample](docs/screens/whatif-insufficient.png) |
+| Tendency Panel: Wilson 95% intervals and evidence drawer | What-if Ban: "insufficient sample" when n < 8 |
+| ![Draft Edge](docs/screens/edge.png) | ![Match-Prep Report](docs/screens/report.png) |
+| Draft Edge: contribution breakdown | Match-Prep Report preview |
+
+A silent screen recording of the same walkthrough (about 2.5 minutes, 1920x1080, synthetic data only) is in `docs/demo/draftforge-demo.mp4`.
+
+## Continuous integration
+
+- `.github/workflows/ci.yml`: on every push and pull request, Node 22, `npm ci`, `npx tsc --noEmit`, `npm test`, `npm run check:guards`, `npm run build`.
+- `.github/workflows/pages.yml`: on push to `main` and manual dispatch, runs the same four checks, uploads `dist/` and deploys it to GitHub Pages. The build uses `base: './'`, so it works from a repository sub-path.
+
+These workflows have not been run yet: this repository has no remote at the time of writing.
+
+## AI assistance
+
+See [AI_SHOWCASE.md](./AI_SHOWCASE.md) for what was generated with a local model and how every result is verified deterministically, and [.junie/guidelines.md](./.junie/guidelines.md) for the repository rules.
 
 ## Legal
 

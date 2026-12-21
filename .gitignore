@@ -28,3 +28,7 @@ stl-hackathon-2026-grid-starter/
 Thumbs.db
 *.log
 npm-debug.log*
+
+# JetBrains per-user state (keep the rest of .idea)
+.idea/workspace.xml
+.idea/usage.statistics.xml
