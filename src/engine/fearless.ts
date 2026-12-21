@@ -1,7 +1,9 @@
+import { ROLES } from "./types.ts";
 import type {
   DraftAction,
   DraftActionType,
   DraftErrorCode,
+  DraftPhase,
   DraftSlot,
   FearlessMode,
   GameDraftState,
@@ -69,32 +71,120 @@ export function winsNeededForFormat(format: SeriesFormat): number {
   return Math.ceil(maxGamesForFormat(format) / 2);
 }
 
+/** Number of slots of a complete draft: 10 bans + 10 picks. */
+export const DRAFT_SLOT_COUNT = 20;
+const BANS_PER_SIDE = 5;
+const PICKS_PER_SIDE = 5;
+const PHASE_RANK: Readonly<Record<DraftPhase, number>> = { ban1: 0, pick1: 1, ban2: 2, pick2: 3 };
+const PHASE_ACTION: Readonly<Record<DraftPhase, DraftActionType>> = { ban1: "ban", pick1: "pick", ban2: "ban", pick2: "pick" };
+const SERIES_FORMATS: readonly SeriesFormat[] = ["bo1", "bo3", "bo5"];
+const FEARLESS_MODES: readonly FearlessMode[] = ["shared", "per_team", "off"];
+
+function fail(code: DraftErrorCode, message: string): ValidationResult {
+  return { valid: false, code, message };
+}
+
+/**
+ * Strict validation of a draft order. A legal order has exactly 20 slots numbered 1..20, each slot
+ * with a known phase / side / action, an action that matches its phase (ban1 and ban2 are bans, pick1 and
+ * pick2 are picks), phases in the sequence ban1 -> pick1 -> ban2 -> pick2, and exactly 5 bans and
+ * 5 picks per side (10 bans + 10 picks in total).
+ */
 export function validateDraftOrder(order: readonly DraftSlot[]): ValidationResult {
-  if (order.length === 0) {
-    return { valid: false, code: "INVALID_GAME_STATE", message: "Draft order cannot be empty." };
+  if (!Array.isArray(order) || order.length === 0) {
+    return fail("INVALID_DRAFT_ORDER", "Draft order cannot be empty.");
   }
-  let bluePicks = 0;
-  let redPicks = 0;
+  if (order.length !== DRAFT_SLOT_COUNT) {
+    return fail("INVALID_DRAFT_ORDER", `Draft order must have exactly ${DRAFT_SLOT_COUNT} slots (10 bans + 10 picks), got ${order.length}.`);
+  }
+  const counts = { blue: { ban: 0, pick: 0 }, red: { ban: 0, pick: 0 } };
+  let lastRank = 0;
   for (let i = 0; i < order.length; i++) {
     const slot = order[i];
     if (!slot || slot.order !== i + 1) {
-      return {
-        valid: false,
-        code: "INVALID_GAME_STATE",
-        message: `Draft order must be sequentially numbered starting at 1 (mismatch at index ${i}).`,
-      };
+      return fail("INVALID_DRAFT_ORDER", `Draft order must be sequentially numbered starting at 1 (mismatch at index ${i}).`);
     }
-    if (slot.action === "pick") {
-      if (slot.side === "blue") bluePicks++;
-      else redPicks++;
+    const raw = slot as { side: unknown; action: unknown; phase: unknown };
+    if (raw.side !== "blue" && raw.side !== "red") {
+      return fail("INVALID_DRAFT_ORDER", `Slot ${slot.order} has an unknown side "${String(raw.side)}".`);
+    }
+    if (raw.action !== "ban" && raw.action !== "pick") {
+      return fail("INVALID_DRAFT_ORDER", `Slot ${slot.order} has an unknown action "${String(raw.action)}".`);
+    }
+    if (typeof raw.phase !== "string" || !Object.hasOwn(PHASE_RANK, raw.phase)) {
+      return fail("INVALID_DRAFT_ORDER", `Slot ${slot.order} has an unknown phase "${String(raw.phase)}".`);
+    }
+    const side: Side = raw.side;
+    const action: DraftActionType = raw.action;
+    const phase = raw.phase as DraftPhase;
+    const rank = PHASE_RANK[phase];
+    if (PHASE_ACTION[phase] !== action) {
+      return fail("INVALID_DRAFT_ORDER", `Slot ${slot.order}: phase ${phase} only allows "${PHASE_ACTION[phase]}", got "${action}".`);
+    }
+    if (rank < lastRank) {
+      return fail("INVALID_DRAFT_ORDER", `Slot ${slot.order}: phase ${phase} is out of sequence (expected ban1, pick1, ban2, pick2).`);
+    }
+    lastRank = rank;
+    counts[side][action]++;
+  }
+  for (const side of ["blue", "red"] as const) {
+    if (counts[side].ban !== BANS_PER_SIDE || counts[side].pick !== PICKS_PER_SIDE) {
+      return fail(
+        "INVALID_DRAFT_ORDER",
+        `Each side needs ${BANS_PER_SIDE} bans and ${PICKS_PER_SIDE} picks (${side}: ${counts[side].ban} bans, ${counts[side].pick} picks).`
+      );
     }
   }
-  if (bluePicks !== redPicks || bluePicks === 0) {
-    return {
-      valid: false,
-      code: "INVALID_GAME_STATE",
-      message: `Draft order must have equal positive picks per side (blue=${bluePicks}, red=${redPicks}).`,
-    };
+  return { valid: true };
+}
+
+/** Validates the series format, the Fearless mode and the draft order. */
+export function validateSeriesConfig(config: SeriesConfig): ValidationResult {
+  if (!config || !SERIES_FORMATS.includes(config.format)) {
+    return fail("INVALID_SERIES_CONFIG", `Series format must be one of ${SERIES_FORMATS.join(", ")}.`);
+  }
+  if (!FEARLESS_MODES.includes(config.fearlessMode)) {
+    return fail("INVALID_SERIES_CONFIG", `Fearless mode must be one of ${FEARLESS_MODES.join(", ")}.`);
+  }
+  return validateDraftOrder(config.draftOrder);
+}
+
+/**
+ * Validates the recorded actions of one game against a draft order: at most 20 actions, each one in
+ * slot order with the slot's side and action, a non-empty champion id, no champion used twice in the game,
+ * roles only on picks, and (when given) only known champion ids.
+ */
+export function validateGameActions(
+  order: readonly DraftSlot[],
+  actions: readonly DraftAction[],
+  validChampionIds?: ReadonlySet<string>
+): ValidationResult {
+  if (actions.length > order.length) {
+    return fail("INVALID_GAME_STATE", `A game has at most ${order.length} actions, got ${actions.length}.`);
+  }
+  const seen = new Set<string>();
+  for (let i = 0; i < actions.length; i++) {
+    const a = actions[i]!;
+    const slot = order[i]!;
+    if (a.order !== slot.order) {
+      return fail("INVALID_GAME_STATE", `Action ${i + 1} has order ${a.order}, expected ${slot.order}.`);
+    }
+    if (a.side !== slot.side) return fail("WRONG_SIDE", `Action ${slot.order} must be played by ${slot.side}, got ${a.side}.`);
+    if (a.action !== slot.action) return fail("WRONG_ACTION", `Action ${slot.order} must be a ${slot.action}, got ${a.action}.`);
+    if (typeof a.championId !== "string" || a.championId.length === 0) {
+      return fail("INVALID_ACTION", `Action ${slot.order} has no champion.`);
+    }
+    if (validChampionIds && !validChampionIds.has(a.championId)) {
+      return fail("UNKNOWN_CHAMPION", `Unknown champion ID "${a.championId}" at action ${slot.order}.`);
+    }
+    if (seen.has(a.championId)) {
+      return fail("DUPLICATE_IN_GAME", `Champion "${a.championId}" is banned or picked twice in the same game (action ${slot.order}).`);
+    }
+    seen.add(a.championId);
+    if (a.role !== undefined) {
+      if (a.action !== "pick") return fail("INVALID_ACTION", `Action ${slot.order}: only picks can carry a role.`);
+      if (!ROLES.includes(a.role)) return fail("INVALID_ACTION", `Action ${slot.order}: unknown role "${String(a.role)}".`);
+    }
   }
   return { valid: true };
 }
@@ -111,18 +201,24 @@ export interface CreateSeriesInput {
 
 export function createSeries(input: CreateSeriesInput): SeriesState {
   const draftOrder = input.draftOrder ?? DEFAULT_DRAFT_ORDER;
-  const orderCheck = validateDraftOrder(draftOrder);
-  if (!orderCheck.valid) {
-    throw new DraftValidationError(
-      orderCheck.code ?? "INVALID_GAME_STATE",
-      orderCheck.message ?? "Invalid draft order."
-    );
-  }
   const config: SeriesConfig = {
     format: input.format ?? "bo5",
     fearlessMode: input.fearlessMode ?? "shared",
     draftOrder,
   };
+  const configCheck = validateSeriesConfig(config);
+  if (!configCheck.valid) {
+    throw new DraftValidationError(
+      configCheck.code ?? "INVALID_SERIES_CONFIG",
+      configCheck.message ?? "Invalid series configuration."
+    );
+  }
+  if (!input.seriesId || !input.patch || !input.blueTeamId || !input.redTeamId) {
+    throw new DraftValidationError("INVALID_SERIES_CONFIG", "seriesId, patch and both team ids are required.");
+  }
+  if (input.blueTeamId === input.redTeamId) {
+    throw new DraftValidationError("INVALID_SERIES_CONFIG", "A team cannot play against itself.");
+  }
   const game1: GameDraftState = {
     gameNumber: 1,
     blueTeamId: input.blueTeamId,
@@ -246,6 +342,12 @@ export function validateAction(
   validChampionIds?: ReadonlySet<string>
 ): ValidationResult {
   const game = getCurrentGame(state);
+  if (getSeriesScore(state).finished) {
+    return { valid: false, code: "SERIES_COMPLETE", message: "The series is already decided; no more drafting." };
+  }
+  if (game.winnerSide !== undefined) {
+    return { valid: false, code: "GAME_COMPLETE", message: `Game ${game.gameNumber} already has a winner.` };
+  }
   const nextSlot = getNextSlot(state);
   if (!nextSlot) {
     return {
@@ -267,6 +369,13 @@ export function validateAction(
       code: "WRONG_ACTION",
       message: `Expected action "${nextSlot.action}" at order ${nextSlot.order}, got "${input.action}".`,
     };
+  }
+  if (typeof input.championId !== "string" || input.championId.length === 0) {
+    return { valid: false, code: "INVALID_ACTION", message: "A champion id is required." };
+  }
+  if (input.role !== undefined) {
+    if (input.action !== "pick") return { valid: false, code: "INVALID_ACTION", message: "Only picks can carry a role." };
+    if (!ROLES.includes(input.role)) return { valid: false, code: "INVALID_ACTION", message: `Unknown role "${String(input.role)}".` };
   }
   if (validChampionIds && !validChampionIds.has(input.championId)) {
     return {
@@ -345,11 +454,12 @@ export function undo(state: SeriesState): SeriesState {
   if (state.history.length === 0) return state;
   const previousGames = state.history[state.history.length - 1]!;
   const nextHistory = state.history.slice(0, -1);
-  const clampedIndex = Math.min(state.currentGameIndex, previousGames.length - 1);
   return {
     ...state,
     games: previousGames,
-    currentGameIndex: Math.max(0, clampedIndex),
+    // The current game is always the last one; recompute it instead of clamping the old index
+    // (clamping left redo of a completed game pointing at the finished game).
+    currentGameIndex: previousGames.length - 1,
     history: nextHistory,
     future: [state.games, ...state.future],
   };
@@ -359,17 +469,16 @@ export function redo(state: SeriesState): SeriesState {
   if (state.future.length === 0) return state;
   const nextGames = state.future[0]!;
   const remainingFuture = state.future.slice(1);
-  const clampedIndex = Math.min(state.currentGameIndex, nextGames.length - 1);
   return {
     ...state,
     games: nextGames,
-    currentGameIndex: Math.max(0, clampedIndex),
+    currentGameIndex: nextGames.length - 1,
     history: [...state.history, state.games],
     future: remainingFuture,
   };
 }
 
-export function getSeriesScore(state: SeriesState): {
+export function getSeriesScore(state: Pick<SeriesState, "config" | "games">): {
   readonly finished: boolean;
   readonly winnerTeamId?: string;
   readonly scores: Readonly<Record<string, number>>;
@@ -402,6 +511,15 @@ export function completeGameAndAdvance(
   nextSides?: { readonly blueTeamId: string; readonly redTeamId: string }
 ): SeriesState {
   const game = getCurrentGame(state);
+  if (getSeriesScore(state).finished) {
+    throw new DraftValidationError("SERIES_COMPLETE", "The series is already decided.");
+  }
+  if (game.winnerSide !== undefined) {
+    throw new DraftValidationError("GAME_COMPLETE", `Game ${game.gameNumber} already has a winner.`);
+  }
+  if (winnerSide !== "blue" && winnerSide !== "red") {
+    throw new DraftValidationError("INVALID_ACTION", `Unknown winner side "${String(winnerSide)}".`);
+  }
   if (game.actions.length < state.config.draftOrder.length) {
     throw new DraftValidationError(
       "INVALID_GAME_STATE",
@@ -437,4 +555,52 @@ export function completeGameAndAdvance(
     games: [...gamesWithWinner, nextGame],
     currentGameIndex: gamesWithWinner.length,
   };
+}
+
+/**
+ * Full structural validation of a series: config, game count within the format limit, sequential game numbers,
+ * each game's 20-slot draft (order, side, action, duplicates, roles, known champions), Fearless locks across
+ * games, winners only on complete drafts, a winner on every game that is followed by another, and no game after
+ * the series is decided.
+ */
+export function validateSeriesState(state: SeriesState, validChampionIds?: ReadonlySet<string>): ValidationResult {
+  const cfg = validateSeriesConfig(state.config);
+  if (!cfg.valid) return cfg;
+  if (!state.seriesId || !state.patch) return fail("INVALID_SERIES_CONFIG", "seriesId and patch are required.");
+  const maxGames = maxGamesForFormat(state.config.format);
+  if (state.games.length < 1 || state.games.length > maxGames) {
+    return fail("INVALID_GAME_STATE", `A ${state.config.format} series has 1..${maxGames} games, got ${state.games.length}.`);
+  }
+  if (!Number.isInteger(state.currentGameIndex) || state.currentGameIndex !== state.games.length - 1) {
+    return fail("INVALID_GAME_STATE", "currentGameIndex must point at the last game of the series.");
+  }
+  const order = state.config.draftOrder;
+  for (let i = 0; i < state.games.length; i++) {
+    const g = state.games[i]!;
+    if (g.gameNumber !== i + 1) return fail("INVALID_GAME_STATE", `Game numbers must be 1..n (found ${g.gameNumber} at position ${i + 1}).`);
+    if (!g.blueTeamId || !g.redTeamId || g.blueTeamId === g.redTeamId) {
+      return fail("INVALID_GAME_STATE", `Game ${g.gameNumber} needs two different teams.`);
+    }
+    const acts = validateGameActions(order, g.actions, validChampionIds);
+    if (!acts.valid) return { ...acts, message: `Game ${g.gameNumber}: ${acts.message ?? "invalid actions"}` };
+    if (state.config.fearlessMode !== "off") {
+      for (const a of g.actions) {
+        if (state.config.fearlessMode === "per_team" && a.action !== "pick") continue;
+        if (getFearlessLockedChampions(state, i, a.side).has(a.championId)) {
+          return fail("FEARLESS_LOCKED", `Game ${g.gameNumber}: champion "${a.championId}" is Fearless-locked (${state.config.fearlessMode}) by an earlier game.`);
+        }
+      }
+    }
+    if (g.winnerSide !== undefined) {
+      if (g.winnerSide !== "blue" && g.winnerSide !== "red") return fail("INVALID_GAME_STATE", `Game ${g.gameNumber}: unknown winner side.`);
+      if (g.actions.length !== order.length) return fail("INVALID_GAME_STATE", `Game ${g.gameNumber} has a winner but an incomplete draft.`);
+    }
+    if (i < state.games.length - 1) {
+      if (g.winnerSide === undefined) return fail("INVALID_GAME_STATE", `Game ${g.gameNumber} is followed by another game but has no winner.`);
+      if (getSeriesScore({ config: state.config, games: state.games.slice(0, i + 1) }).finished) {
+        return fail("SERIES_COMPLETE", `Game ${g.gameNumber} already decided the series; later games are not allowed.`);
+      }
+    }
+  }
+  return { valid: true };
 }

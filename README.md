@@ -11,11 +11,11 @@
 
 ### Block 1: pure engine + synthetic generator
 
-- `src/engine/fearless.ts` — Pure Fearless Draft Bo1/Bo3/Bo5 state machine (`shared` hard Fearless, `per_team` soft Fearless, `off`), configurable 20-step draft order, strict action validation, undo/redo.
+- `src/engine/fearless.ts` — Pure Fearless Draft Bo1/Bo3/Bo5 state machine (`shared` hard Fearless, `per_team` soft Fearless, `off`). The draft order must be exactly 20 slots (10 bans + 10 picks, 5 + 5 per side, phases ban1 > pick1 > ban2 > pick2); `validateGameActions` and `validateSeriesState` reject duplicates, wrong side/action/order, unknown champions or roles, Fearless lock violations, wrong game counts for the format, winners on incomplete drafts and games after the series is decided. Undo/redo keeps the current game consistent.
 - `src/engine/stats.ts` — 95% Wilson score intervals, small-sample flag (`n < 8`), opponent pick/ban tendencies, G1 vs G3+ shifts.
 - `src/engine/poolPressure.ts` — Per-role comfort pool depletion with `healthy` / `warning` / `critical` alerts (alert at <= 3 viable).
 - `src/engine/whatIf.ts` — "What if we ban X in G1?": deterministic pool trajectory + conditional history. With `n < 8` it returns `"insufficient sample"` and **no recommendation**.
-- `src/engine/draftEdge.ts` — Transparent logistic model; returns every contribution (player comfort, opponent tendency, archetype synergy, pool pressure, plus meta tier and a side offset), never a black box.
+- `src/engine/draftEdge.ts` — Draft Edge: a **heuristic composite index (0-100), not a win probability**. Six hand-set, fully visible contributions (player comfort via a one-to-one pick/player matching, opponent tendency, archetype synergy, pool pressure, meta tier, side offset). Weights are not fitted or calibrated; see [docs/DRAFT_EDGE_METHODOLOGY.md](docs/DRAFT_EDGE_METHODOLOGY.md) for the method, its limits and the reproducible Brier-score check (`npm run eval:edge`).
 - `src/synth/` — Deterministic PRNG, 60 fictional champions, 8 fictional teams, planted signals, generated geometric SVG glyphs, Fearless-compliant series simulator.
 
 ### Block 2: SPA (hash-routed, no backend)
@@ -26,7 +26,7 @@
 | `#/pool` | M2 | Viable champions left per team and role, pressure bars, alert when <= 3 viable |
 | `#/tendencies` | M3 | Rival tendencies by patch/side/phase/role with n, 95% Wilson interval and an evidence drawer of supporting synthetic series |
 | `#/whatif` | M4 | What-if ban simulator; blocks the recommendation and shows "insufficient sample" when n < 8 |
-| `#/edge` | M5 | Draft Edge with contribution bars and the fixed label "Model on synthetic data" |
+| `#/edge` | M5 | Draft Edge heuristic index with contribution bars, the fixed label "Model on synthetic data", a "Not calibrated" badge and the method/limits panel |
 | `#/report` | M6 | Match-Prep Report: Markdown, printable HTML and JSON (download + preview) |
 | `#/data` | M6 | DF v1 importer (JSON/CSV, strict zod validation with line-by-line errors) and a way back to the synthetic dataset |
 
@@ -38,9 +38,12 @@ CSV header: `series_id,game_no,patch,blue_team,red_team,winner_side,order,side,a
 
 ### Guards (anti-copyright, GRID data)
 
-- `npm run check:guards` = `scripts/ip-scan.mjs` (no raster images outside `docs/screens/`, no static SVGs, no inline SVG outside the glyph generator, no `data:image`) + `scripts/data-guard.mjs` (nothing under `data/grid/`, `.local-data/` or with GRID extensions is tracked or committable).
+- `npm run check:guards` = `scripts/ip-scan.mjs` + `scripts/data-guard.mjs` (deny-lists and patterns in `scripts/guard-rules.mjs`).
+- **`ip-scan`** fails on: raster images outside `docs/screens/`; video/audio outside `docs/demo/`; static SVG files; inline `<svg`, `data:image` and image `url()` outside the glyph generator; real Riot champion names, professional player handles and team names in any text file; `*grid*.json|jsonl|csv` files anywhere outside the git-ignored local folders; text files over 2 MB (no silent skipping); and any media under `docs/screens` or `docs/demo` that is not pinned by SHA-256 in `docs/media-manifest.json` (or whose hash changed).
+- **`data-guard`** fails on: anything under `data/grid/`, `grid-data/`, `.local-data/`; the extensions `.zst .jsonl .parquet .sqlite .duckdb`; file names matching `*grid*.json`, `*grid*.jsonl`, `*grid*.csv` (also ndjson/tsv and compressed variants, any depth, any case); data files that contain forbidden fields (account / Riot / GRID identifiers), GRID API markers or real player/team names; and data files over 1 MiB. Exit codes: 0 clean, 1 violation, 2 git failure.
+- These are tripwires for accidents and are tested with temporary fixtures (positive and negative, `tests/guards.test.ts`). They cannot prove that content is original: the media manifest pins what a human reviewed. `node scripts/media-manifest.mjs --write` re-pins media after review.
 - `.githooks/pre-commit` runs both (enable with `git config core.hooksPath .githooks`).
-- `vite.config.ts` uses `base: './'` so the build works from a GitHub Pages sub-path.
+- `vite.config.ts` uses `base: './'` so the build works from a sub-path.
 
 ## Run and verify locally
 
@@ -51,12 +54,14 @@ npm ci
 npm run dev            # Vite dev server
 npx tsc --noEmit       # strict TypeScript check
 npm test               # Vitest unit + fast-check property tests
-npm run check:guards   # anti-copyright + GRID data guards
+npm run check:guards   # anti-copyright + GRID data guards (+ media manifest)
 npm run build          # tsc --noEmit && vite build -> dist/
+npm run smoke          # headless Chrome over dist/: 7 routes + 4 demo scenarios, console errors, no horizontal overflow at 390 px and 1440 px
+npm run eval:edge      # reproducible Brier score of the Draft Edge index on the synthetic pack
 npm run preview        # serve dist/ locally
 ```
 
-`npm run check` runs the four verification steps in sequence.
+`npm run check` runs typecheck, tests, guards, build and smoke in sequence. `npm run smoke` needs Chrome, Chromium or Edge (set `DRAFTFORGE_CHROME` to point at one; `SMOKE_REQUIRE_BROWSER=1` makes a missing browser an error, as in CI).
 
 Verify the GRID `.gitignore` guard:
 
@@ -72,25 +77,30 @@ git check-ignore -v data/grid/sample.json
 
 ## Screenshots
 
-All screenshots use the synthetic pack.
+All screenshots use the synthetic pack and are produced from the built app by `node scripts/capture-demo.mjs` (reproducible `?demo=` scenarios, see `src/app/demo.ts`). They are pinned by hash in `docs/media-manifest.json`.
 
 | | |
 |---|---|
 | ![Series Board, Game 2 with Fearless locks](docs/screens/board-game2-locks.png) | ![Pool Pressure](docs/screens/pool.png) |
 | Series Board: Game 2 with Fearless locks | Pool Pressure: alert at 3 or fewer viable champions |
-| ![Tendencies with evidence drawer](docs/screens/tendencies-evidence.png) | ![What-if with insufficient sample](docs/screens/whatif-insufficient.png) |
-| Tendency Panel: Wilson 95% intervals and evidence drawer | What-if Ban: "insufficient sample" when n < 8 |
+| ![Tendencies with Wilson intervals](docs/screens/tendencies-evidence.png) | ![What-if with insufficient sample](docs/screens/whatif-insufficient.png) |
+| Tendency Panel: n and Wilson 95% intervals per row, evidence buttons | What-if Ban: "insufficient sample" when n < 8 |
 | ![Draft Edge](docs/screens/edge.png) | ![Match-Prep Report](docs/screens/report.png) |
-| Draft Edge: contribution breakdown | Match-Prep Report preview |
+| Draft Edge: heuristic index and contribution breakdown | Match-Prep Report preview |
+| ![Mobile board](docs/screens/mobile-board.png) | ![Mobile Draft Edge](docs/screens/mobile-edge.png) |
+| Series Board at 390 px (phone emulation) | Draft Edge at 390 px |
 
-A silent screen recording of the same walkthrough (about 2.5 minutes, 1920x1080, synthetic data only) is in `docs/demo/draftforge-demo.mp4`.
+A silent, captioned walkthrough (about 80 seconds, 1920x1080, synthetic data only) is in `docs/demo/draftforge-demo.mp4`. Its storyboard is `docs/demo/storyboard.json`; frames are captured with `node scripts/capture-demo.mjs --frames <dir>` and encoded with `node scripts/encode-demo.mjs --frames <dir>` (needs ffmpeg). The captions are drawn by ffmpeg over the frames; they are not part of the app.
 
 ## Continuous integration
 
-- `.github/workflows/ci.yml`: on every push and pull request, Node 22, `npm ci`, `npx tsc --noEmit`, `npm test`, `npm run check:guards`, `npm run build`.
-- `.github/workflows/pages.yml`: on push to `main` and manual dispatch, runs the same four checks, uploads `dist/` and deploys it to GitHub Pages. The build uses `base: './'`, so it works from a repository sub-path.
+- `.github/workflows/ci.yml`: on every push and pull request, Node 22, `npm ci`, `npx tsc --noEmit`, `npm test`, `npm run check:guards`, `npm run build`, `npm run smoke` (headless Chrome, required), plus `npm run eval:edge` (informational).
+- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). The repository is private and this project never deploys automatically; run it deliberately if you want a Pages build. The build uses `base: './'`, so it works from a repository sub-path.
+- Check the latest runs with `gh run list -R xisco2594/draftforge`.
 
-These workflows have not been run yet: this repository has no remote at the time of writing.
+## Hackathon compliance
+
+[docs/HACKATHON_COMPLIANCE.md](docs/HACKATHON_COMPLIANCE.md) maps every requirement to its evidence and to the command that verifies it, and lists what cannot be verified from this repository (the official rules are not included).
 
 ## AI assistance
 

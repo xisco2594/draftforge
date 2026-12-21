@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { currentTeams, edgeResult } from "../../app/selectors.ts";
 import { SYNTHETIC_MODEL_LABEL } from "../../legal.ts";
-import { Badge, Bar, Card, DivergingBar, fmtPct } from "../kit.tsx";
+import { EDGE_INDEX_LABEL, formatEdgeIndex } from "../../engine/draftEdge.ts";
+import { Badge, Bar, Card, DivergingBar } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
 export function EdgeView() {
@@ -12,24 +13,35 @@ export function EdgeView() {
   const picks = game.actions.filter((a) => a.action === "pick").length;
   return (
     <div className="stack">
-      <Card title="Draft Edge" actions={<Badge tone="amber">{SYNTHETIC_MODEL_LABEL}</Badge>}>
+      <Card title="Draft Edge" actions={
+        <>
+          <Badge tone="amber">{SYNTHETIC_MODEL_LABEL}</Badge>
+          <Badge tone="grey">Not calibrated</Badge>
+        </>
+      }>
         <p className="model-label" data-testid="synthetic-label">
           {SYNTHETIC_MODEL_LABEL}
         </p>
         <p className="muted">
-          A transparent logistic model: probability = sigmoid(sum of the contributions below). It is illustrative, built on synthetic data and never claims to predict real matches. Game {game.gameNumber}, {picks} pick(s) so far.
+          {EDGE_INDEX_LABEL}: index = sigmoid(sum of the contributions below), shown as 0-100. The weights are hand-set and were not fitted or calibrated, so the number is a composite score and not a probability of winning. It is illustrative, built on synthetic data and never claims to predict real matches. Game {game.gameNumber}, {picks} pick(s) so far.
         </p>
         <div className="edge-probs">
           <div className="edge-side side-blue">
-            <span className="side-dot dot-blue" aria-hidden="true" /> {blueTeam.name} (Blue)
-            <strong>{fmtPct(edge.blueWinProbability)}</strong>
+            <span className="tile-title">
+              <span className="side-dot dot-blue" aria-hidden="true" /> {blueTeam.name} (Blue)
+            </span>
+            <strong>{formatEdgeIndex(edge.blueEdgeIndex)}</strong>
+            <span className="tile-sub">Heuristic index, not a win probability</span>
           </div>
           <div className="edge-side side-red">
-            <span className="side-dot dot-red" aria-hidden="true" /> {redTeam.name} (Red)
-            <strong>{fmtPct(edge.redWinProbability)}</strong>
+            <span className="tile-title">
+              <span className="side-dot dot-red" aria-hidden="true" /> {redTeam.name} (Red)
+            </span>
+            <strong>{formatEdgeIndex(edge.redEdgeIndex)}</strong>
+            <span className="tile-sub">Heuristic index, not a win probability</span>
           </div>
         </div>
-        <Bar value={edge.blueWinProbability} max={1} tone="cyan" label={`Blue ${fmtPct(edge.blueWinProbability)} versus Red ${fmtPct(edge.redWinProbability)}`} />
+        <Bar value={edge.blueEdgeIndex} max={1} tone="cyan" label={`Blue ${formatEdgeIndex(edge.blueEdgeIndex)} versus Red ${formatEdgeIndex(edge.redEdgeIndex)}`} />
       </Card>
       <Card title="Contribution breakdown (blue logit)">
         <table className="data edge-table">
@@ -73,6 +85,15 @@ export function EdgeView() {
           </tfoot>
         </table>
         <p className="muted small">{edge.disclaimer}</p>
+        <details className="muted small" data-testid="edge-methodology">
+          <summary>Method and limits of this index</summary>
+          <ul>
+            <li>Six factors (comfort, opponent tendency, archetype synergy, pool pressure, patch meta tier, side offset) are each a blue-minus-red difference multiplied by a hand-set weight.</li>
+            <li>Comfort is the best one-to-one match between picks and players (a player counts for one pick; a pick with a role goes to that role's player). Picks with no pool record use a neutral prior of 0.35 and are not counted as known.</li>
+            <li>Nothing was fitted to match results. On the synthetic data the index is scored against outcomes with the Brier score (see <code>npm run eval:edge</code> and docs/DRAFT_EDGE_METHODOLOGY.md); it is not claimed to beat the constant 0.5 baseline.</li>
+            <li>Unmatched comfort picks now: Blue {edge.comfort.blue.unknownCount}, Red {edge.comfort.red.unknownCount}.</li>
+          </ul>
+        </details>
       </Card>
     </div>
   );

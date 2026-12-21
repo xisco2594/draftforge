@@ -21,3 +21,7 @@ jobs:
       - run: npm test
       - run: npm run check:guards
       - run: npm run build
+      - run: npm run smoke
+        env:
+          SMOKE_REQUIRE_BROWSER: "1"
+      - run: npm run eval:edge

@@ -65,12 +65,14 @@ describe("Draft Edge (transparent, decomposed model)", () => {
     }
   });
 
-  it("probability is exactly sigmoid(sum of contributions) and sides sum to 1", () => {
+  it("index is exactly sigmoid(sum of contributions), sides sum to 1, and it is flagged as not calibrated", () => {
     const edge = computeDraftEdge(draftSeveralSteps(14), blue, red, dataset.roster.championsById);
     const logit = edge.factors.reduce((acc, f) => acc + f.contribution, 0);
     expect(edge.logit).toBeCloseTo(logit, 12);
-    expect(edge.blueWinProbability).toBeCloseTo(1 / (1 + Math.exp(-logit)), 12);
-    expect(edge.blueWinProbability + edge.redWinProbability).toBeCloseTo(1, 12);
+    expect(edge.blueEdgeIndex).toBeCloseTo(1 / (1 + Math.exp(-logit)), 12);
+    expect(edge.calibrated).toBe(false);
+    expect(edge.label).toContain("not a win probability");
+    expect(edge.blueEdgeIndex + edge.redEdgeIndex).toBeCloseTo(1, 12);
     expect(edge.disclaimer.toLowerCase()).toContain("synthetic");
   });
 

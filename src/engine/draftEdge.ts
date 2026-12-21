@@ -1,6 +1,20 @@
 import { computePoolPressure } from "./poolPressure.ts";
 import type { OpponentTendenciesReport } from "./stats.ts";
-import type { Champion, SeriesState, Team } from "./types.ts";
+import { ROLES, type Champion, type Player, type Role, type SeriesState, type Team } from "./types.ts";
+
+/**
+ * Draft Edge is a HEURISTIC COMPOSITE INDEX, not a calibrated win probability.
+ * The weights below are hand-set; they were not fitted to match outcomes and no calibration is claimed.
+ * See docs/DRAFT_EDGE_METHODOLOGY.md and `npm run eval:edge` (Brier score against the constant 0.5 baseline).
+ */
+export const EDGE_INDEX_LABEL = "Heuristic edge index (not a win probability)";
+export const EDGE_INDEX_DISCLAIMER =
+  "Heuristic composite index on synthetic data: weights are hand-set, not fitted or calibrated, so it is not a win probability and has not been validated on real matches.";
+/** Comfort assumed for a (player, champion) pair that has no record in the player's pool. */
+export const UNKNOWN_COMFORT_PRIOR = 0.35;
+/** Comfort average used for a side that has not picked anything yet. */
+export const NO_PICKS_COMFORT = 0.5;
+
 
 export interface DraftEdgeWeights {
   readonly comfort: number;
@@ -46,29 +60,125 @@ export interface DraftEdgeFactor {
 }
 
 export interface DraftEdgeResult {
-  readonly blueWinProbability: number;
-  readonly redWinProbability: number;
+  /** Logistic squash of the logit for the blue side, in (0, 1). A heuristic index, NOT a calibrated probability. */
+  readonly blueEdgeIndex: number;
+  /** 1 - blueEdgeIndex. */
+  readonly redEdgeIndex: number;
   readonly logit: number;
   readonly factors: readonly DraftEdgeFactor[];
+  /** Always false: the index has not been calibrated against outcomes. */
+  readonly calibrated: false;
+  readonly label: string;
   readonly disclaimer: string;
+  /** How each side's picks were matched to its players (drives the comfort factor). */
+  readonly comfort: { readonly blue: TeamComfort; readonly red: TeamComfort };
+}
+
+/** Formats an edge index (0..1) as "58.3 / 100" - deliberately not a percentage of winning. */
+export function formatEdgeIndex(index: number, digits = 1): string {
+  return `${(index * 100).toFixed(digits)} / 100`;
 }
 
 function sigmoid(x: number): number {
   return 1 / (1 + Math.exp(-x));
 }
 
-function averageComfort(team: Team, pickedIds: readonly string[]): number {
-  if (pickedIds.length === 0) return 0.5;
-  let sum = 0;
-  for (const id of pickedIds) {
-    let best = 0.35;
-    for (const player of Object.values(team.players)) {
-      const found = player.pool.find((p) => p.championId === id);
-      if (found && found.comfort > best) best = found.comfort;
+export interface PickInput {
+  readonly championId: string;
+  /** Role the champion is played in. When present, only the player of that role can be matched to the pick. */
+  readonly role?: Role | undefined;
+}
+
+export interface ComfortAssignment {
+  readonly championId: string;
+  readonly playerId: string | null;
+  readonly role: Role | null;
+  readonly comfort: number;
+  /** True when the comfort comes from the player's pool; false when UNKNOWN_COMFORT_PRIOR was used. */
+  readonly known: boolean;
+}
+
+export interface TeamComfort {
+  readonly average: number;
+  readonly assignments: readonly ComfortAssignment[];
+  readonly unknownCount: number;
+}
+
+interface Candidate {
+  readonly score: number;
+  readonly known: number;
+  readonly roleMatches: number;
+  readonly choice: readonly number[];
+}
+
+/** Candidate order: most picks matched to a recorded pool entry, then highest total comfort, then most role matches. */
+function better(a: Candidate, b: Candidate): boolean {
+  if (a.known !== b.known) return a.known > b.known;
+  if (Math.abs(a.score - b.score) > 1e-12) return a.score > b.score;
+  return a.roleMatches > b.roleMatches;
+}
+
+/**
+ * Matches the picks of a side to its five players one-to-one (each player justifies at most one pick). The match
+ * first uses as many recorded pool entries as possible, then maximizes total comfort. A pick that carries a role can only go to the player of that role; a pick that cannot
+ * be matched (its role player is already used) gets UNKNOWN_COMFORT_PRIOR and is flagged unknown. A recorded low
+ * comfort stays low: there is no floor. Without picks the average is NO_PICKS_COMFORT. Deterministic: ties resolve
+ * to the lowest player slot.
+ */
+export function computeTeamComfort(team: Team, picks: readonly PickInput[]): TeamComfort {
+  if (picks.length === 0) return { average: NO_PICKS_COMFORT, assignments: [], unknownCount: 0 };
+  const players: readonly Player[] = ROLES.map((r) => team.players[r]);
+  const comfortOf = (p: Player, championId: string): number | undefined =>
+    p.pool.find((e) => e.championId === championId)?.comfort;
+
+  const memo = new Map<string, Candidate>();
+  const solve = (i: number, mask: number): Candidate => {
+    if (i >= picks.length) return { score: 0, known: 0, roleMatches: 0, choice: [] };
+    const key = `${i}:${mask}`;
+    const hit = memo.get(key);
+    if (hit) return hit;
+    const pick = picks[i]!;
+    // Option: leave the pick unmatched (prior comfort, unknown).
+    const rest0 = solve(i + 1, mask);
+    let best: Candidate = {
+      score: UNKNOWN_COMFORT_PRIOR + rest0.score,
+      known: rest0.known,
+      roleMatches: rest0.roleMatches,
+      choice: [-1, ...rest0.choice],
+    };
+    for (let p = 0; p < players.length; p++) {
+      if (mask & (1 << p)) continue;
+      const player = players[p]!;
+      if (pick.role !== undefined && player.role !== pick.role) continue;
+      const c = comfortOf(player, pick.championId);
+      const rest = solve(i + 1, mask | (1 << p));
+      const cand: Candidate = {
+        score: (c ?? UNKNOWN_COMFORT_PRIOR) + rest.score,
+        known: (c === undefined ? 0 : 1) + rest.known,
+        roleMatches: (pick.role !== undefined && player.role === pick.role ? 1 : 0) + rest.roleMatches,
+        choice: [p, ...rest.choice],
+      };
+      if (better(cand, best)) best = cand;
     }
-    sum += best;
-  }
-  return sum / pickedIds.length;
+    memo.set(key, best);
+    return best;
+  };
+
+  const best = solve(0, 0);
+  const assignments: ComfortAssignment[] = picks.map((pick, i) => {
+    const p = best.choice[i] ?? -1;
+    const player = p >= 0 ? players[p]! : undefined;
+    const c = player ? comfortOf(player, pick.championId) : undefined;
+    return {
+      championId: pick.championId,
+      playerId: player?.id ?? null,
+      role: player?.role ?? null,
+      comfort: c ?? UNKNOWN_COMFORT_PRIOR,
+      known: c !== undefined,
+    };
+  });
+  const sum = assignments.reduce((acc, a) => acc + a.comfort, 0);
+  return { average: sum / assignments.length, assignments, unknownCount: assignments.filter((a) => !a.known).length };
 }
 
 function averageMeta(
@@ -126,14 +236,20 @@ export function computeDraftEdge(
   scouting: DraftEdgeScouting = {}
 ): DraftEdgeResult {
   const game = state.games[state.currentGameIndex];
-  const bluePicks = game
-    ? game.actions.filter((a) => a.side === "blue" && a.action === "pick").map((a) => a.championId)
-    : [];
-  const redPicks = game
-    ? game.actions.filter((a) => a.side === "red" && a.action === "pick").map((a) => a.championId)
-    : [];
+  const picksOf = (side: "blue" | "red"): PickInput[] =>
+    game
+      ? game.actions
+          .filter((a) => a.side === side && a.action === "pick")
+          .map((a) => ({ championId: a.championId, role: a.role }))
+      : [];
+  const bluePickInputs = picksOf("blue");
+  const redPickInputs = picksOf("red");
+  const bluePicks = bluePickInputs.map((p) => p.championId);
+  const redPicks = redPickInputs.map((p) => p.championId);
 
-  const comfortDelta = averageComfort(blueTeam, bluePicks) - averageComfort(redTeam, redPicks);
+  const blueComfort = computeTeamComfort(blueTeam, bluePickInputs);
+  const redComfort = computeTeamComfort(redTeam, redPickInputs);
+  const comfortDelta = blueComfort.average - redComfort.average;
   const metaDelta =
     averageMeta(bluePicks, championsById, state.patch) -
     averageMeta(redPicks, championsById, state.patch);
@@ -154,7 +270,8 @@ export function computeDraftEdge(
     {
       key: "playerComfort",
       name: "Player comfort",
-      explanation: "Average best-player comfort on the champions picked so far (blue minus red).",
+      explanation:
+        "Average comfort of the best one-to-one match between picks and players (a player counts for one pick; picks with a role go to that role's player; unmatched picks use a neutral prior of 0.35), blue minus red.",
       rawDelta: comfortDelta,
       weight: weights.comfort,
       contribution: comfortDelta * weights.comfort,
@@ -195,7 +312,7 @@ export function computeDraftEdge(
     {
       key: "sideBaseline",
       name: "Blue-side baseline",
-      explanation: "Constant side offset of the illustrative model.",
+      explanation: "Constant side offset of the heuristic index (hand-set, not estimated from data).",
       rawDelta: 1,
       weight: weights.bias,
       contribution: weights.bias,
@@ -203,13 +320,16 @@ export function computeDraftEdge(
   ];
 
   const logit = factors.reduce((acc, f) => acc + f.contribution, 0);
-  const blueWinProbability = sigmoid(logit);
+  const blueEdgeIndex = sigmoid(logit);
 
   return {
-    blueWinProbability,
-    redWinProbability: 1 - blueWinProbability,
+    blueEdgeIndex,
+    redEdgeIndex: 1 - blueEdgeIndex,
     logit,
     factors,
-    disclaimer: "Illustrative model on synthetic data; not validated on real matches.",
+    calibrated: false,
+    label: EDGE_INDEX_LABEL,
+    disclaimer: EDGE_INDEX_DISCLAIMER,
+    comfort: { blue: blueComfort, red: redComfort },
   };
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { currentTeams, seriesScoreLine } from "./app/selectors.ts";
 import type { AppState } from "./app/state.ts";
 import { Badge, LegalFooter } from "./ui/kit.tsx";
@@ -34,11 +35,31 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
   const route = routeOverride ?? hashRoute;
   const { state, dispatch } = useStore();
   const { game, blueTeam, redTeam } = currentTeams(state);
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRoute = useRef(true);
+  const [announcement, setAnnouncement] = useState("");
+  const routeLabel = ROUTES.find((r) => r.id === route)?.label ?? "Series Board";
+
+  // Route change: update the document title, announce the new view and move keyboard focus to the content.
+  // The very first render only sets the title so it does not steal focus on page load.
+  useEffect(() => {
+    document.title = `${routeLabel} - DraftForge`;
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    setAnnouncement(`${routeLabel} view`);
+    mainRef.current?.focus();
+  }, [route, routeLabel]);
+
+  // A real button, not <a href="#main">: a fragment link would overwrite the hash used by the router (#/route).
+  const skipToContent = () => mainRef.current?.focus();
+
   return (
     <div className="app">
-      <a className="skip" href="#main">
+      <button type="button" className="skip" onClick={skipToContent}>
         Skip to content
-      </a>
+      </button>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
@@ -73,7 +94,10 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
           </button>
         </div>
       )}
-      <main id="main" className="main" data-route={route}>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="route-announcer">
+        {announcement}
+      </div>
+      <main id="main" ref={mainRef} tabIndex={-1} className="main" data-route={route} aria-label={routeLabel}>
         <ActiveView route={route} />
       </main>
       <LegalFooter />

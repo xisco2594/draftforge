@@ -1,5 +1,6 @@
 import { createContext, useContext, useReducer, useSyncExternalStore, type Dispatch, type ReactNode } from "react";
 import { buildSyntheticActiveDataset } from "../app/dataset.ts";
+import { buildDemoState, parseDemoScenario } from "../app/demo.ts";
 import { createInitialState, reducer, type Action, type AppState } from "../app/state.ts";
 
 interface Store {
@@ -9,7 +10,12 @@ interface Store {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ initial, children }: { initial?: AppState; children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initial, (i) => i ?? createInitialState(buildSyntheticActiveDataset()));
+  const [state, dispatch] = useReducer(reducer, initial, (i) => {
+    if (i) return i;
+    const base = createInitialState(buildSyntheticActiveDataset());
+    const scenario = typeof window === "undefined" ? null : parseDemoScenario(window.location.search);
+    return scenario ? buildDemoState(base, scenario) : base;
+  });
   return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
 }
 

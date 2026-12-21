@@ -8,12 +8,12 @@ DraftForge is a Fearless Draft (Bo1/Bo3/Bo5) series planner: a pure TypeScript e
 - Champion art is geometric SVG generated at runtime by `src/synth/glyph.ts`. Do not add static SVG files or raster images (`.png`, `.jpg`, `.webp`, `.gif`, `.ico`) anywhere except `docs/screens/`.
 - Keep the project's own palette (graphite, amber, cyan). Do not copy another product's visual style.
 - The official Riot legal notice (`src/legal.ts`) must stay verbatim in every view and every export.
-- Never present the Draft Edge model or any synthetic number as a prediction of real matches; keep the "Model on synthetic data" label.
+- Never present the Draft Edge model or any synthetic number as a prediction of real matches; keep the "Model on synthetic data" label. Draft Edge is a heuristic index, not a win probability: never call it one, keep the "Not calibrated" badge and `calibrated: false`.
 
 ## GRID data rule (strict)
 - Never add, commit, push or deploy GRID data in any form (raw, converted, sampled or embedded in tests or screenshots).
 - Keep local data under `.local-data/` or `data/grid/`; both are git-ignored together with `*.zst`, `*.jsonl`, `*.parquet`, `*.sqlite`, `*.duckdb` and `*grid*.json|jsonl|csv`.
-- `scripts/data-guard.mjs` checks `git ls-files` against these patterns; do not weaken it.
+- `scripts/data-guard.mjs` checks `git ls-files` against these patterns (and data-file contents); `scripts/ip-scan.mjs` checks the working tree. Deny-lists live in `scripts/guard-rules.mjs`. Do not weaken any of them; add a fixture test with every change.
 
 ## Required verification before any commit
 ```bash
@@ -21,8 +21,9 @@ npx tsc --noEmit
 npm test
 npm run check:guards
 npm run build
+npm run smoke   # needs Chrome/Chromium/Edge
 ```
-All four must exit 0. Enable the hook once with `git config core.hooksPath .githooks`; it runs the guards on commit.
+All five must exit 0. Enable the hook once with `git config core.hooksPath .githooks`; it runs the guards on commit.
 
 ## Conventions
 - TypeScript strict mode; ES modules with explicit `.ts`/`.tsx` import extensions.
@@ -30,5 +31,6 @@ All four must exit 0. Enable the hook once with `git config core.hooksPath .gith
 - Every statistic shown in the UI carries its sample size `n`. With `n < 8` the what-if recommendation is blocked and the UI says "insufficient sample".
 - Tests: Vitest in `tests/`, with fast-check for engine properties. Add or update a test with every behaviour change.
 - English only in code, UI text and docs. Be factual: no unverified claims.
+- Media under `docs/screens` and `docs/demo` must be looked at by a human and then re-pinned with `node scripts/media-manifest.mjs --write`.
 - Do not commit `.idea/workspace.xml`, `.idea/usage.statistics.xml`, `.env` files or absolute local paths.
 - Do not push, add remotes or create external accounts unless the maintainer asks for it explicitly.

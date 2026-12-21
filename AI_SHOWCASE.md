@@ -22,10 +22,21 @@ The model proposes; deterministic checks decide.
 |---|---|
 | `npx tsc --noEmit` | Strict TypeScript across `src` and `tests` |
 | Vitest + fast-check (`npm test`) | Engine rules (Fearless locks, draft order, undo/redo), Wilson intervals including n=0, k=0 and k=n, the n < 8 what-if block, pool pressure, Draft Edge contributions, synthetic generator determinism, DF v1 importer, report exports, guards |
-| `scripts/ip-scan.mjs` | No raster images outside `docs/screens/`, no static SVGs, no inline SVG outside the glyph generator, no `data:image` |
-| `scripts/data-guard.mjs` | No tracked file under GRID data paths or with GRID data extensions |
-| Headless Chrome smoke run | The built app loads all seven routes without console errors and shows the legal notice (run during Block 2 review; the script is not part of the repository) |
+| `scripts/ip-scan.mjs` | No raster images outside `docs/screens/`, no static SVGs, no inline SVG outside the glyph generator, no `data:image`, no real champion / player / team names, no `*grid*` data files, media pinned by hash |
+| `scripts/data-guard.mjs` | No tracked file under GRID data paths, with GRID data extensions or `*grid*.json|jsonl|csv` names, and no forbidden fields or real names inside data files |
+| `npm run smoke` (`scripts/smoke-demo.mjs`, headless Chrome) | The built app loads all seven routes and four demo scenarios without console errors, shows the legal notice, has one h1 and one main per route, and has no horizontal overflow at 390 px and 1440 px. The script is versioned in the repository |
+| `npm run eval:edge` | Brier score of the Draft Edge index on the synthetic pack (no skill; documented in `docs/DRAFT_EDGE_METHODOLOGY.md`) |
 | `npm run build` | Production bundle builds with `base: './'` |
+
+## Defects found and fixed in the review pass (2026-12-21, from three independent audits)
+Three model audits (a cloud model and two local models) scored the repository 7.1 to 7.6 out of 10 and agreed on these points. All were reproduced or confirmed in the code and fixed, each with a test:
+
+1. **Comfort bug.** `averageComfort` took the maximum comfort of each champion over all five players, so one player could "play" every pick, roles were ignored and a floor of 0.35 hid low comfort. Replaced by a one-to-one matching (`computeTeamComfort`).
+2. **Overclaiming statistics.** Draft Edge presented a hand-weighted logistic as a win probability. It is now a labelled heuristic index and is scored with the Brier score (it shows no skill on synthetic data, and the documentation says so).
+3. **Skip link.** `href="#main"` collided with the hash router. It is now a button that moves focus; route changes move focus, update the title and announce the view.
+4. **Guards weaker than documented.** `*grid*.json|csv` patterns, restricted names, oversized data, >2 MB files and unpinned media were not checked. They are now, with fixture tests.
+5. **Draft order.** `validateDraftOrder` only checked numbering. It now enforces the 20-slot contract, and whole games and series are validated, including saved files.
+6. **Found while testing, not in the audits:** redo after undoing a completed game left `currentGameIndex` on the finished game. Fixed and covered by a regression test.
 
 ## What the log does and does not cover
 - The AI log records only the defects caught in Block 1. It does not claim that no other defects existed or that every file was model-generated.
@@ -33,4 +44,4 @@ The model proposes; deterministic checks decide.
 - The synthetic data and the Draft Edge model are illustrative. They do not predict real matches.
 
 ## Demo recording
-`docs/demo/draftforge-demo.mp4` is a silent 1920x1080 screen recording of the built app on the synthetic pack, produced with a scripted headless Chrome session (Playwright) and encoded with ffmpeg. The capture script is not kept in the repository. The on-screen captions in the video are overlays injected by that script; they are not part of the app.
+`docs/demo/draftforge-demo.mp4` is a silent 1920x1080 walkthrough (about 80 seconds) of the built app on the synthetic pack. Its frames are viewport captures taken by `scripts/capture-demo.mjs --frames` from the `?demo=` scenarios listed in `docs/demo/storyboard.json`, and it is encoded by `scripts/encode-demo.mjs` with ffmpeg. The captions are drawn by ffmpeg over the frames; they are not part of the app. The previous video (recorded with an earlier UI and an unversioned script) was replaced because it predated the heuristic-index labelling.

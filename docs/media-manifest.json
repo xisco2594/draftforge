@@ -1,0 +1,45 @@
+{
+  "note": "Reviewed media: every file below was captured from the built app on the 100% synthetic pack (fictional champions and teams, generated glyphs). Regenerate with scripts/media-manifest.mjs --write only after reviewing the new media.",
+  "files": {
+    "docs/demo/draftforge-demo.mp4": {
+      "sha256": "1ea81133c06392ddb55228fd0c65d04f539e0e834a497a3b439a929c88785c57",
+      "bytes": 1490474
+    },
+    "docs/demo/storyboard.json": {
+      "sha256": "e37aed725a80197541b39bbd87920f7ac50b551d0c7655eed1d2a4fb26874cc1",
+      "bytes": 2263
+    },
+    "docs/screens/board-game2-locks.png": {
+      "sha256": "b641d67728ca40dd025c1d879c718cca86440325ae1292056dcd24c442c17768",
+      "bytes": 480989
+    },
+    "docs/screens/edge.png": {
+      "sha256": "3672172ec6a1667d19e168394a9c19ceaaa55003f33849f1628f6d213a34ac54",
+      "bytes": 200294
+    },
+    "docs/screens/mobile-board.png": {
+      "sha256": "16cda2a84c25696b07b4fa0df13c569c5bf9cc3d8215b6dd8910230b662235bb",
+      "bytes": 528151
+    },
+    "docs/screens/mobile-edge.png": {
+      "sha256": "6e72d0bc8e9f8bc9eea83bc16aa0065e7e38cd1f5cf6472ae615c4ebe32aef91",
+      "bytes": 198468
+    },
+    "docs/screens/pool.png": {
+      "sha256": "1a5c03002e7f56a32c9221179fd3f0d586958bf495d58012793aa90de2730287",
+      "bytes": 268012
+    },
+    "docs/screens/report.png": {
+      "sha256": "b0069e602f559155b7af92265f4696e3faf9c8578ca5224fcb87a543c5ba6d8d",
+      "bytes": 155444
+    },
+    "docs/screens/tendencies-evidence.png": {
+      "sha256": "f975c7e1c2cd6a0a738958584728c0335585e2719692d1770f0bcabfc8673e0f",
+      "bytes": 325975
+    },
+    "docs/screens/whatif-insufficient.png": {
+      "sha256": "5833643445b0188fba54d336b267f2c8c73070f884a4fc288fdceb1da54d662f",
+      "bytes": 155732
+    }
+  }
+}

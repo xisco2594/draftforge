@@ -114,7 +114,11 @@ export type DraftErrorCode =
   | "UNKNOWN_CHAMPION"
   | "DUPLICATE_IN_GAME"
   | "FEARLESS_LOCKED"
-  | "INVALID_GAME_STATE";
+  | "INVALID_GAME_STATE"
+  | "INVALID_DRAFT_ORDER"
+  | "INVALID_SERIES_CONFIG"
+  | "INVALID_ACTION"
+  | "SERIES_COMPLETE";
 
 export interface ValidationResult {
   readonly valid: boolean;

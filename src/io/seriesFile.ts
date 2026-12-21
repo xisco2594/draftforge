@@ -5,6 +5,7 @@ import {
   applyAction,
   completeGameAndAdvance,
   createSeries,
+  validateSeriesState,
 } from "../engine/fearless.ts";
 import type { GameDraftState, SeriesConfig, SeriesState } from "../engine/types.ts";
 
@@ -37,7 +38,7 @@ const SeriesStateSchema = z.object({
   config: z.object({
     format: z.enum(["bo1", "bo3", "bo5"]),
     fearlessMode: z.enum(["shared", "per_team", "off"]),
-    draftOrder: z.array(SlotSchema).min(1).max(40),
+    draftOrder: z.array(SlotSchema).length(20, { message: "draftOrder must have exactly 20 slots (10 bans + 10 picks)" }),
   }),
   games: z.array(GameSchema).min(1).max(5),
   currentGameIndex: z.number().int().min(0),
@@ -156,6 +157,11 @@ export function parseSavedSeries(
     }
   }
   if (errors.length > 0) return { ok: false, errors };
+  const structural = validateSeriesState(
+    { seriesId: s.seriesId, patch: s.patch, config: s.config, games: s.games, currentGameIndex: s.currentGameIndex, history: [], future: [] },
+    validChampionIds
+  );
+  if (!structural.valid) return { ok: false, errors: [`Saved series is not a legal draft: ${structural.message ?? "invalid state"}`] };
   const replay = replayGames(s.config, s.patch, s.games, validChampionIds);
   if (replay) return { ok: false, errors: [`Saved series is not a legal draft: ${replay}`] };
   for (const [label, list] of [

@@ -68,7 +68,7 @@ describe("Synthetic roster, determinism, zero-Riot IP, and geometric SVG glyphs"
       redTeamId: roster.teams[1]!.id,
     });
     const edge = computeDraftEdge(state, roster.teams[0]!, roster.teams[1]!, roster.championsById);
-    expect(edge.blueWinProbability + edge.redWinProbability).toBeCloseTo(1, 10);
+    expect(edge.blueEdgeIndex + edge.redEdgeIndex).toBeCloseTo(1, 10);
     const sum = edge.factors.reduce((a, f) => a + f.contribution, 0);
     expect(sum).toBeCloseTo(edge.logit, 10);
     expect(edge.disclaimer).toContain("synthetic data");

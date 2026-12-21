@@ -1,0 +1,75 @@
+{
+  "note": "Storyboard of the silent demo video. Captions are drawn by scripts/encode-demo.mjs (ffmpeg) over the frames; they are not part of the app. All scenes use the synthetic pack.",
+  "frames": [
+    {
+      "id": "01-board",
+      "path": "/#/board",
+      "scrollY": 0,
+      "seconds": 8,
+      "caption": "Series Board: Bo1/Bo3/Bo5, Fearless modes and the 20 draft slots grouped by phase"
+    },
+    {
+      "id": "02-game2-locks",
+      "path": "/?demo=game2-locks#/board",
+      "scrollY": 560,
+      "seconds": 9,
+      "caption": "Game 2 after Game 1: Fearless-locked champions are marked and cannot be picked"
+    },
+    {
+      "id": "03-picker",
+      "path": "/?demo=game2-locks#/board",
+      "scrollY": 1500,
+      "seconds": 7,
+      "caption": "Champion picker: LOCKED and USED states are visible, not just coloured"
+    },
+    {
+      "id": "04-pool",
+      "path": "/?demo=pool-alert#/pool",
+      "scrollY": 380,
+      "seconds": 8,
+      "caption": "Pool Pressure: an alert when a role has 3 or fewer viable champions"
+    },
+    {
+      "id": "05-tendencies",
+      "path": "/#/tendencies",
+      "scrollY": 300,
+      "seconds": 8,
+      "caption": "Tendencies: every row shows n and a 95% Wilson interval"
+    },
+    {
+      "id": "06-whatif",
+      "path": "/#/whatif",
+      "scrollY": 200,
+      "seconds": 8,
+      "caption": "What-if ban: recommendation only when the sample is large enough"
+    },
+    {
+      "id": "07-whatif-blocked",
+      "path": "/?demo=whatif-insufficient#/whatif",
+      "scrollY": 200,
+      "seconds": 7,
+      "caption": "With n < 8 the recommendation is blocked: insufficient sample"
+    },
+    {
+      "id": "08-edge",
+      "path": "/?demo=edge-midgame#/edge",
+      "scrollY": 240,
+      "seconds": 10,
+      "caption": "Draft Edge: a heuristic index (0-100), hand-set weights, not a win probability"
+    },
+    {
+      "id": "09-report",
+      "path": "/#/report",
+      "scrollY": 200,
+      "seconds": 7,
+      "caption": "Match-Prep Report: Markdown, printable HTML and JSON, legal notice included"
+    },
+    {
+      "id": "10-data",
+      "path": "/#/data",
+      "scrollY": 0,
+      "seconds": 7,
+      "caption": "DF v1 importer: strict validation, data stays in the browser"
+    }
+  ]
+}

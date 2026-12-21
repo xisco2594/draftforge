@@ -6,6 +6,7 @@ import { RIOT_LEGAL_NOTICE, SYNTHETIC_MODEL_LABEL } from "../legal.ts";
 import { championName, teamName } from "../app/dataset.ts";
 import { currentTeams, edgeResult, poolReports, rivalTendencies, whatIfResult } from "../app/selectors.ts";
 import type { AppState } from "../app/state.ts";
+import { formatEdgeIndex } from "../engine/draftEdge.ts";
 import { getSeriesScore } from "../engine/fearless.ts";
 import { ROLES, type WilsonEstimate } from "../engine/types.ts";
 
@@ -144,7 +145,7 @@ export function buildReportModel(state: AppState, generatedOn: string): ReportMo
   sections.push({
     heading: `6. Draft Edge (${SYNTHETIC_MODEL_LABEL})`,
     paragraphs: [
-      `Blue (${blueTeam.name}) ${pct(edge.blueWinProbability)} / Red (${redTeam.name}) ${pct(edge.redWinProbability)}. ${edge.disclaimer} It never claims to predict real matches.`,
+      `Heuristic edge index (0-100, not a win probability): Blue (${blueTeam.name}) ${formatEdgeIndex(edge.blueEdgeIndex)} / Red (${redTeam.name}) ${formatEdgeIndex(edge.redEdgeIndex)}. ${edge.disclaimer} It never claims to predict real matches.`,
     ],
     table: {
       head: ["Factor", "Raw delta (blue - red)", "Weight", "Contribution to blue logit"],

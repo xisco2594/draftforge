@@ -152,23 +152,44 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
   );
 }
 
+const ORDER_PHASES = [
+  ["ban1", "Ban phase 1"],
+  ["pick1", "Pick phase 1"],
+  ["ban2", "Ban phase 2"],
+  ["pick2", "Pick phase 2"],
+] as const;
+
 function DraftOrderStrip() {
   const { state } = useStore();
   const { game, nextSlot } = currentTeams(state);
+  const order = state.series.config.draftOrder;
   return (
     <ol className="order-strip" aria-label="Draft order">
-      {state.series.config.draftOrder.map((s) => {
-        const done = game.actions.length >= s.order;
-        const next = nextSlot?.order === s.order;
+      {ORDER_PHASES.map(([phase, label]) => {
+        const inPhase = order.filter((s) => s.phase === phase);
+        if (inPhase.length === 0) return null;
         return (
-          <li
-            key={s.order}
-            className={`order-chip side-${s.side} ${done ? "done" : ""} ${next ? "next" : ""}`}
-            aria-current={next ? "step" : undefined}
-            title={`${s.order}. ${s.side} ${s.action}`}
-          >
-            <span className="order-n">{s.order}</span>
-            {s.side === "blue" ? "B" : "R"} {s.action}
+          <li key={phase} className="order-phase">
+            <span className="phase-label">{label}</span>
+            <ol className="order-chips" aria-label={label}>
+              {inPhase.map((s) => {
+                const done = game.actions.length >= s.order;
+                const next = nextSlot?.order === s.order;
+                return (
+                  <li
+                    key={s.order}
+                    className={`order-chip side-${s.side} ${s.action} ${done ? "done" : ""} ${next ? "next" : ""}`}
+                    aria-current={next ? "step" : undefined}
+                    title={`${s.order}. ${s.side} ${s.action}`}
+                  >
+                    <span className="order-n">{s.order}</span>
+                    <span className="order-side">{s.side === "blue" ? "Blue" : "Red"}</span>
+                    <span className="order-action">{s.action}</span>
+                    <span className="sr-only">{done ? " (done)" : next ? " (next)" : " (pending)"}</span>
+                  </li>
+                );
+              })}
+            </ol>
           </li>
         );
       })}
