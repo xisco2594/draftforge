@@ -40,6 +40,41 @@ describe("brierScore / logLoss", () => {
   });
 });
 
+describe("reliabilityBins rejects malformed input (same fail-loud convention as the other scores)", () => {
+  it("throws on different lengths", () => {
+    expect(() => reliabilityBins([0.5, 0.6], [1])).toThrow(/same length/);
+    expect(() => reliabilityBins([0.5], [])).toThrow(/same length/);
+  });
+
+  it("throws unless bins is a positive integer", () => {
+    for (const bins of [0, -1, -5, 2.5, 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => reliabilityBins([0.5], [1], bins), String(bins)).toThrow(/bins must be a positive integer/);
+    }
+    expect(reliabilityBins([0.5], [1], 1)).toHaveLength(1);
+    expect(reliabilityBins([0.5], [1], 10)).toHaveLength(10);
+  });
+
+  it("throws on predictions that are NaN, infinite or outside [0, 1]", () => {
+    for (const p of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -0.01, 1.01, 50]) {
+      expect(() => reliabilityBins([0.5, p], [1, 0]), String(p)).toThrow(/prediction at index 1/);
+    }
+  });
+
+  it("throws on outcomes that are not exactly 0 or 1", () => {
+    for (const o of [2, -1, 0.5, Number.NaN]) {
+      expect(() => reliabilityBins([0.5, 0.4], [1, o as 0 | 1]), String(o)).toThrow(/outcome at index 1/);
+    }
+  });
+
+  it("still accepts the closed boundaries 0 and 1, and empty input", () => {
+    const bins = reliabilityBins([0, 1], [0, 1], 4);
+    expect(bins.map((b) => b.n)).toEqual([1, 0, 0, 1]);
+    const empty = reliabilityBins([], []);
+    expect(empty).toHaveLength(5);
+    expect(empty.every((b) => b.n === 0 && Number.isNaN(b.meanPrediction))).toBe(true);
+  });
+});
+
 describe("evaluateDraftEdge on the synthetic pack (reproducible, no calibration claimed)", () => {
   const dataset = generateSyntheticDataset({ seed: 20261221, seriesCount: 120 });
   const run = () => evaluateDraftEdge(dataset.series, dataset.roster.teamsById, dataset.roster.championsById);

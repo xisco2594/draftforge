@@ -3,6 +3,7 @@ import { championViews, currentTeams, seriesScoreLine, poolReports } from "../..
 import { championName, teamName } from "../../app/dataset.ts";
 import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
 import { ROLES, type FearlessMode, type GameDraftState, type Role, type SeriesFormat, type Side } from "../../engine/types.ts";
+import type { AppState } from "../../app/state.ts";
 import { parseSavedSeries, serializeSeries } from "../../io/seriesFile.ts";
 import { downloadText, readFileText } from "../download.ts";
 import { Badge, Card, Glyph } from "../kit.tsx";
@@ -15,16 +16,40 @@ const FEARLESS: readonly { id: FearlessMode; label: string }[] = [
   { id: "off", label: "Off: standard draft" },
 ];
 
+/**
+ * Initial values of the Series setup form, always derived from the store (the single source of truth):
+ * format, Fearless mode, patch and teams of the current series, and the side our team plays in Game 1.
+ */
+export function seriesSetupDefaults(state: AppState) {
+  const game1 = state.series.games[0];
+  const ourSide: Side = game1?.redTeamId === state.ourTeamId ? "red" : "blue";
+  return {
+    format: state.series.config.format,
+    fearless: state.series.config.fearlessMode,
+    patch: state.series.patch,
+    our: state.ourTeamId,
+    rival: state.rivalTeamId,
+    ourSide,
+  };
+}
+
+/** The form keeps local draft state, so it is remounted (and re-initialised from the store) whenever the series, teams or dataset change. */
+function seriesSetupKey(state: AppState): string {
+  return [state.seriesCounter, state.series.seriesId, state.dataset.label, state.ourTeamId, state.rivalTeamId].join("|");
+}
+
 function SeriesSetup() {
   const { state, dispatch } = useStore();
   const ds = state.dataset;
-  const [format, setFormat] = useState<SeriesFormat>(state.series.config.format);
-  const [fearless, setFearless] = useState<FearlessMode>(state.series.config.fearlessMode);
-  const [patch, setPatch] = useState(state.series.patch);
-  const [our, setOur] = useState(state.ourTeamId);
-  const [rival, setRival] = useState(state.rivalTeamId);
-  const [ourSide, setOurSide] = useState<Side>("blue");
-  const patches = ds.patches.length > 0 ? ds.patches : [state.series.patch];
+  const init = seriesSetupDefaults(state);
+  const [format, setFormat] = useState<SeriesFormat>(init.format);
+  const [fearless, setFearless] = useState<FearlessMode>(init.fearless);
+  const [patch, setPatch] = useState(init.patch);
+  const [our, setOur] = useState(init.our);
+  const [rival, setRival] = useState(init.rival);
+  const [ourSide, setOurSide] = useState<Side>(init.ourSide);
+  // The current series' patch must always be selectable, even when the dataset does not list it (for example a loaded file).
+  const patches = ds.patches.includes(state.series.patch) ? ds.patches : [state.series.patch, ...ds.patches];
   return (
     <Card title="Series setup" actions={<Badge tone="grey">{state.series.seriesId}</Badge>}>
       <form
@@ -300,7 +325,7 @@ export function BoardView() {
 
   return (
     <div className="stack">
-      <SeriesSetup key={`${state.seriesCounter}|${ds.label}`} />
+      <SeriesSetup key={seriesSetupKey(state)} />
       <Card
         title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}
         actions={

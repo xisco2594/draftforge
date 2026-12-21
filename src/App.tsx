@@ -37,11 +37,32 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
   const { game, blueTeam, redTeam } = currentTeams(state);
   const mainRef = useRef<HTMLElement>(null);
   const firstRoute = useRef(true);
+  // True while the last interaction was a pointer (mouse/touch/pen); any key press switches it back to false.
+  const pointerNav = useRef(false);
   const [announcement, setAnnouncement] = useState("");
   const routeLabel = ROUTES.find((r) => r.id === route)?.label ?? "Series Board";
 
-  // Route change: update the document title, announce the new view and move keyboard focus to the content.
-  // The very first render only sets the title so it does not steal focus on page load.
+  useEffect(() => {
+    const onPointer = () => {
+      pointerNav.current = true;
+    };
+    const onKey = () => {
+      pointerNav.current = false;
+    };
+    window.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("mousedown", onPointer, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("mousedown", onPointer, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
+
+  // Route change: update the document title and announce the new view. Focus moves to the content only when the
+  // navigation did not come from a pointer (keyboard, assistive tech, history), and with preventScroll so the
+  // scroll position is preserved. A mouse/touch click never has its focus or scroll taken. The very first render
+  // only sets the title so it does not steal focus on page load.
   useEffect(() => {
     document.title = `${routeLabel} - DraftForge`;
     if (firstRoute.current) {
@@ -49,7 +70,7 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
       return;
     }
     setAnnouncement(`${routeLabel} view`);
-    mainRef.current?.focus();
+    if (!pointerNav.current) mainRef.current?.focus({ preventScroll: true });
   }, [route, routeLabel]);
 
   // A real button, not <a href="#main">: a fragment link would overwrite the hash used by the router (#/route).

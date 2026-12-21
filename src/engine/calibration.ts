@@ -31,7 +31,20 @@ export interface ReliabilityBin {
   readonly observedBlueWinRate: number;
 }
 
+/**
+ * Reliability table: for each of `bins` equal-width bins over [0, 1], how many predictions fell in it, their mean and the observed blue win rate.
+ * Throws on malformed input instead of silently producing a misleading table: different lengths, `bins` that is not a positive integer,
+ * a prediction that is not a finite number in [0, 1], or an outcome that is not exactly 0 or 1. Empty input is valid (all bins empty).
+ */
 export function reliabilityBins(predictions: readonly number[], outcomes: readonly (0 | 1)[], bins = 5): ReliabilityBin[] {
+  if (predictions.length !== outcomes.length) throw new Error("predictions and outcomes must have the same length");
+  if (!Number.isInteger(bins) || bins <= 0) throw new RangeError(`bins must be a positive integer (got ${String(bins)})`);
+  for (let i = 0; i < predictions.length; i++) {
+    const p = predictions[i]!;
+    if (typeof p !== "number" || !Number.isFinite(p) || p < 0 || p > 1) throw new RangeError(`prediction at index ${i} must be a finite number in [0, 1] (got ${String(p)})`);
+    const o = outcomes[i];
+    if (o !== 0 && o !== 1) throw new RangeError(`outcome at index ${i} must be 0 or 1 (got ${String(o)})`);
+  }
   const out: ReliabilityBin[] = [];
   for (let b = 0; b < bins; b++) {
     const lower = b / bins;

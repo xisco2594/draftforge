@@ -1,6 +1,7 @@
 /**
  * Shared rules for scripts/ip-scan.mjs and scripts/data-guard.mjs.
- * This file lists the terms the guards look for, so both the guards and their tests are exempt from the text scan.
+ * This file lists the terms the guards look for, so it (and the two tests that must quote them: tests/guards.test.ts and
+ * tests/synth.test.ts) is skipped by the real-world-name check of ip-scan, and by nothing else.
  * Matching is by file name, by exact field names and by a deny-list of real-world names; it is a tripwire for
  * accidents, not a proof that content is original. Review media by hand; the media manifest pins what was reviewed.
  */

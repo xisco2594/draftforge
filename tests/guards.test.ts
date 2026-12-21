@@ -6,6 +6,10 @@ import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const SCRIPTS = resolve(process.cwd(), "scripts");
+// Built by concatenation so this test file itself contains no SVG markup, data URI or image url() for ip-scan to flag (no exemption needed).
+const SVG_OPEN = "<" + "svg";
+const DATA_URI = "data:" + "image/png;base64,AAAA";
+const CSS_IMG = "ur" + "l(img/hero.png)";
 const tmpDirs: string[] = [];
 
 function makeProject(files: Record<string, string>): string {
@@ -48,16 +52,18 @@ describe("scripts/ip-scan.mjs", () => {
     }
   });
 
-  it("fails on static SVG files and on inline <svg markup outside the generator", () => {
-    expect(run("ip-scan.mjs", makeProject({ "src/icon.svg": "<svg/>" })).code).toBe(1);
-    expect(run("ip-scan.mjs", makeProject({ "src/Logo.tsx": "export const L = () => <svg />;" })).code).toBe(1);
-    expect(run("ip-scan.mjs", makeProject({ "src/a.css": "a{background:url(img/hero.png)}" })).code).toBe(1);
-    expect(run("ip-scan.mjs", makeProject({ "src/a.ts": "const u='data:image/png;base64,AAAA'" })).code).toBe(1);
+  it("fails on static SVG files and on inline SVG markup outside the generator", () => {
+    expect(run("ip-scan.mjs", makeProject({ "src/icon.svg": `${SVG_OPEN}/>` })).code).toBe(1);
+    expect(run("ip-scan.mjs", makeProject({ "src/Logo.tsx": `export const L = () => ${SVG_OPEN} />;` })).code).toBe(1);
+    expect(run("ip-scan.mjs", makeProject({ "src/a.css": `a{background:${CSS_IMG}}` })).code).toBe(1);
+    expect(run("ip-scan.mjs", makeProject({ "src/a.ts": `const u='${DATA_URI}'` })).code).toBe(1);
   });
 
   it("allows generated SVG markup only in src/synth/glyph.ts", () => {
-    const root = makeProject({ "src/synth/glyph.ts": "export const s = '<svg></svg>';" });
+    const root = makeProject({ "src/synth/glyph.ts": `export const s = '${SVG_OPEN}></svg>';` });
     expect(run("ip-scan.mjs", root).code).toBe(0);
+    // the glyph generator is exempt from the SVG check only: a data URI there still fails
+    expect(run("ip-scan.mjs", makeProject({ "src/synth/glyph.ts": `export const s = '${DATA_URI}';` })).code).toBe(1);
   });
 });
 
@@ -234,9 +240,22 @@ describe("ip-scan: *grid* names, restricted names and unscannable files", () => 
     expect(run("ip-scan.mjs", root).code).toBe(0);
   });
 
-  it("fails on tests that contain inline <svg unless they are on the allow-list, and no longer exempts the whole tests/ folder", () => {
-    expect(run("ip-scan.mjs", makeProject({ "tests/any.test.ts": "const s = '<svg width=1>';" })).code).toBe(1);
-    expect(run("ip-scan.mjs", makeProject({ "tests/synth.test.ts": "const s = '<svg width=1>';" })).code).toBe(0);
+  it("exempts nobody from the SVG, data URI and image url() checks: not tests, not the guard scripts, not the guard tests", () => {
+    const files = ["tests/any.test.ts", "tests/synth.test.ts", "tests/guards.test.ts", "scripts/ip-scan.mjs", "scripts/data-guard.mjs", "scripts/guard-rules.mjs"];
+    for (const f of files) {
+      expect(run("ip-scan.mjs", makeProject({ [f]: `const s = '${SVG_OPEN} width=1>';` })).code, `svg in ${f}`).toBe(1);
+      expect(run("ip-scan.mjs", makeProject({ [f]: `const s = '${DATA_URI}';` })).code, `data uri in ${f}`).toBe(1);
+      expect(run("ip-scan.mjs", makeProject({ [f]: `const s = '${CSS_IMG}';` })).code, `url() in ${f}`).toBe(1);
+    }
+  });
+
+  it("the real-world-name check skips exactly three files (the deny-list and the two tests that quote it) and nothing else", () => {
+    for (const f of ["scripts/guard-rules.mjs", "tests/guards.test.ts", "tests/synth.test.ts"]) {
+      expect(run("ip-scan.mjs", makeProject({ [f]: "// Faker, Yasuo and Fnatic are quoted on purpose" })).code, f).toBe(0);
+    }
+    for (const f of ["scripts/ip-scan.mjs", "scripts/data-guard.mjs", "scripts/media-manifest.mjs", "tests/other.test.ts", "tests/guards.test.tsx"]) {
+      expect(run("ip-scan.mjs", makeProject({ [f]: "// Faker is not allowed here" })).code, f).toBe(1);
+    }
   });
 
   it("refuses text files over 2 MB instead of silently skipping them", () => {

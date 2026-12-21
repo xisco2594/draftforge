@@ -3,6 +3,8 @@
 **Draft Edge is a heuristic composite index (0-100). It is not a win probability and it is not calibrated.**
 The user interface says so next to every number ("Heuristic index, not a win probability", a "Not calibrated" badge and a "Method and limits" panel), the report says so, and `DraftEdgeResult.calibrated` is the literal type `false`.
 
+> **Summary, in plain terms.** Draft Edge is an exploratory heuristic. On the synthetic pack its Brier score is **0.2547** (all 433 games) and **0.2592** (107-game holdout) against **0.2500** for the constant 0.5 baseline: it does **not** beat the baseline. Do not take it as a calibrated probability, and do not take it as evidence of a predictive advantage. The synthetic outcomes are independent of draft quality, so this result neither supports nor refutes the index on real matches; it has never been tested on real data.
+
 ## What it computes
 
 For the current game, each factor is a *blue minus red* difference, multiplied by a hand-set weight. The sum is the logit; the index is `sigmoid(logit) * 100` for blue (red is the complement).

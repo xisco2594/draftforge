@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { RIOT_LEGAL_NOTICE } from "../src/legal.ts";
 import { ROUTES } from "../src/ui/store.tsx";
@@ -137,5 +137,51 @@ describe("keyboard operability of the nav and the board", () => {
     const disabledNow = screen.getAllByRole("button").filter((b) => /^[^,]+, /.test(b.getAttribute("aria-label") ?? "") && (b as HTMLButtonElement).disabled).length;
     expect(disabledNow).toBe(1);
     expect(screen.getByRole("button", { name: /Undo/ })).toHaveProperty("disabled", false);
+  });
+});
+
+describe("route focus is limited to non-pointer navigation and preserves scroll", () => {
+  const navLink = (name: string) => within(screen.getByRole("navigation", { name: "Views" })).getByRole("link", { name });
+
+  it("a mouse click on a nav link changes route and announces it but does not move focus to main", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const focusSpy = vi.spyOn(main(), "focus");
+    await user.click(navLink("Draft Edge"));
+    await waitFor(() => expect(main().getAttribute("data-route")).toBe("edge"));
+    expect(screen.getByTestId("route-announcer").textContent).toBe("Draft Edge view");
+    expect(document.title).toBe("Draft Edge - DraftForge");
+    expect(focusSpy).not.toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(main());
+    focusSpy.mockRestore();
+  });
+
+  it("keyboard navigation focuses main with preventScroll: true", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const focusSpy = vi.spyOn(main(), "focus");
+    navLink("Tendencies").focus();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(main().getAttribute("data-route")).toBe("tendencies"));
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    expect(document.activeElement).toBe(main());
+    focusSpy.mockRestore();
+  });
+
+  it("the last input decides: keyboard after mouse moves focus again, mouse after keyboard stops it", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const focusSpy = vi.spyOn(main(), "focus");
+    await user.click(navLink("Pool Pressure"));
+    await waitFor(() => expect(main().getAttribute("data-route")).toBe("pool"));
+    expect(focusSpy).not.toHaveBeenCalled();
+    navLink("What-if Ban").focus();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(main().getAttribute("data-route")).toBe("whatif"));
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    await user.click(navLink("Match-Prep Report"));
+    await waitFor(() => expect(main().getAttribute("data-route")).toBe("report"));
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    focusSpy.mockRestore();
   });
 });
