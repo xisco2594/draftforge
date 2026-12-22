@@ -14,7 +14,7 @@ function contrast(a: string, b: string): number {
 }
 const v = (name: string): string => {
   const hex = vars[name];
-  if (!hex) throw new Error("missing CSS variable --" + name);
+  if (!hex) throw new Error(`missing CSS variable --${name}`);
   return hex;
 };
 
@@ -30,7 +30,7 @@ describe("colour contrast of the design tokens (WCAG 2.2)", () => {
   });
 
   it("accent colours used for text and index numbers reach AAA on the card surfaces", () => {
-    for (const c of ["amber", "amber-soft", "cyan", "cyan-soft"]) for (const s of ["graphite-800", "surface-2", "graphite-900"]) expect(contrast(v(c), v(s)), c + " on " + s).toBeGreaterThanOrEqual(7);
+    for (const c of ["amber", "amber-soft", "cyan", "cyan-soft"]) for (const s of ["graphite-800", "surface-2", "graphite-900"]) expect(contrast(v(c), v(s)), `${c} on ${s}`).toBeGreaterThanOrEqual(7);
   });
 
   it("dark label on amber (active nav, primary button, next slot) reaches AAA", () => {
@@ -45,7 +45,7 @@ describe("colour contrast of the design tokens (WCAG 2.2)", () => {
       ["#a7f3c4", "#0f3a24"],
       [v("muted"), v("graphite-700")],
     ];
-    for (const [fg, bg] of badges) expect(contrast(fg, bg), fg + " on " + bg).toBeGreaterThanOrEqual(7);
+    for (const [fg, bg] of badges) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(7);
   });
 
   it("the focus ring has at least 3:1 against every surface (WCAG 1.4.11)", () => {

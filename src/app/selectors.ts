@@ -5,7 +5,6 @@ import {
   getCurrentGame,
   getFearlessLockedChampions,
   getNextSlot,
-  getTeamIdForSide,
   getSeriesScore,
   validateAction,
 } from "../engine/fearless.ts";
@@ -133,11 +132,4 @@ export function seriesScoreLine(state: AppState): string {
   const blue = state.dataset.roster.teamsById.get(game.blueTeamId)?.tag ?? "BLU";
   const red = state.dataset.roster.teamsById.get(game.redTeamId)?.tag ?? "RED";
   return `${blue} ${score.scores[game.blueTeamId] ?? 0} - ${score.scores[game.redTeamId] ?? 0} ${red}`;
-}
-
-export function sideOfTeam(state: AppState, teamId: string): Side | null {
-  const game = getCurrentGame(state.series);
-  if (getTeamIdForSide(game, "blue") === teamId) return "blue";
-  if (getTeamIdForSide(game, "red") === teamId) return "red";
-  return null;
 }

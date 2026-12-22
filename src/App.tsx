@@ -4,7 +4,7 @@ import type { AppState } from "./app/state.ts";
 import { Badge, LegalFooter } from "./ui/kit.tsx";
 import { ROUTES, StoreProvider, useHashRoute, useStore, type RouteId } from "./ui/store.tsx";
 import { BoardView } from "./ui/views/BoardView.tsx";
-import { DataView } from "./ui/views/DataView.tsx";
+import { DataImportView } from "./ui/views/DataView.tsx";
 import { EdgeView } from "./ui/views/EdgeView.tsx";
 import { PoolView } from "./ui/views/PoolView.tsx";
 import { ReportView } from "./ui/views/ReportView.tsx";
@@ -26,7 +26,7 @@ function ActiveView({ route }: { route: RouteId }) {
     case "report":
       return <ReportView />;
     case "data":
-      return <DataView />;
+      return <DataImportView />;
   }
 }
 
@@ -71,7 +71,7 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
     }
     setAnnouncement(`${routeLabel} view`);
     if (!pointerNav.current) mainRef.current?.focus({ preventScroll: true });
-  }, [route, routeLabel]);
+  }, [routeLabel]);
 
   // A real button, not <a href="#main">: a fragment link would overwrite the hash used by the router (#/route).
   const skipToContent = () => mainRef.current?.focus();
@@ -101,7 +101,7 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
           </ul>
         </nav>
       </header>
-      <div className="context" aria-label="Context">
+      <div className="context">
         <Badge tone={state.dataset.kind === "synthetic" ? "cyan" : "amber"}>{state.dataset.kind === "synthetic" ? "synthetic data" : "imported data"}</Badge>
         <span>
           {state.series.config.format.toUpperCase()} - Fearless {state.series.config.fearlessMode} - Game {game.gameNumber}: <strong>{blueTeam.name}</strong> (Blue) vs <strong>{redTeam.name}</strong> (Red) - {seriesScoreLine(state)}

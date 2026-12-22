@@ -223,7 +223,7 @@ describe("applyAction / validateAction edge cases", () => {
       const ban = g1.actions.find((a) => a.action === "ban")!.championId;
       // game 2: blue and red swapped; slot 1 is a ban by the new blue team (old red)
       const asBan = (championId: string) => validateAction(s, { side: "blue", action: "ban", championId }, CHAMP_SET);
-      expect(asBan(ban).valid, mode + " ban of an earlier ban").toBe(true);
+      expect(asBan(ban).valid, `${mode} ban of an earlier ban`).toBe(true);
       if (mode === "shared") {
         expect(asBan(bluePick).code).toBe("FEARLESS_LOCKED");
         expect(asBan(redPick).code).toBe("FEARLESS_LOCKED");

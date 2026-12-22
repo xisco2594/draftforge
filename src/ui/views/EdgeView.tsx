@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { currentTeams, edgeResult } from "../../app/selectors.ts";
 import { SYNTHETIC_MODEL_LABEL } from "../../legal.ts";
 import { EDGE_INDEX_LABEL, formatEdgeIndex } from "../../engine/draftEdge.ts";
-import { Badge, Bar, Card, DivergingBar } from "../kit.tsx";
+import { Badge, Bar, Card, DivergingBar, TableScroll } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
 export function EdgeView() {
@@ -44,7 +44,8 @@ export function EdgeView() {
         <Bar value={edge.blueEdgeIndex} max={1} tone="cyan" label={`Blue ${formatEdgeIndex(edge.blueEdgeIndex)} versus Red ${formatEdgeIndex(edge.redEdgeIndex)}`} />
       </Card>
       <Card title="Contribution breakdown (blue logit)">
-        <table className="data edge-table">
+        <TableScroll label={"Contribution breakdown"}>
+<table className="data edge-table">
           <thead>
             <tr>
               <th>Factor</th>
@@ -84,6 +85,7 @@ export function EdgeView() {
             </tr>
           </tfoot>
         </table>
+</TableScroll>
         <p className="muted small">{edge.disclaimer}</p>
         <details className="muted small" data-testid="edge-methodology">
           <summary>Method and limits of this index</summary>

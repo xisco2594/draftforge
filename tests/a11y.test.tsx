@@ -129,12 +129,13 @@ describe("keyboard operability of the nav and the board", () => {
   it("the champion picker is operable by keyboard (a champion button picks and advances the draft)", async () => {
     const user = userEvent.setup();
     render(<App />);
-    const before = screen.getAllByRole("button").filter((b) => /^[^,]+, /.test(b.getAttribute("aria-label") ?? "")).length;
+    const champButtons = () => screen.getAllByRole("button").filter((b) => b.classList.contains("champ"));
+    const before = champButtons().length;
     expect(before).toBeGreaterThan(0);
-    const first = screen.getAllByRole("button").find((b) => /^[^,]+, /.test(b.getAttribute("aria-label") ?? "") && !(b as HTMLButtonElement).disabled)!;
+    const first = champButtons().find((b) => !(b as HTMLButtonElement).disabled)!;
     first.focus();
     await user.keyboard("{Enter}");
-    const disabledNow = screen.getAllByRole("button").filter((b) => /^[^,]+, /.test(b.getAttribute("aria-label") ?? "") && (b as HTMLButtonElement).disabled).length;
+    const disabledNow = champButtons().filter((b) => (b as HTMLButtonElement).disabled).length;
     expect(disabledNow).toBe(1);
     expect(screen.getByRole("button", { name: /Undo/ })).toHaveProperty("disabled", false);
   });

@@ -50,7 +50,7 @@ describe("M1 Series Board", () => {
     expect(locked).toHaveLength(10);
     expect(out.match(/LOCKED \(both\) G1/g)!.length).toBe(10);
     expect(out).toContain("Game 2");
-    const lockedButton = new RegExp(`<button[^>]*disabled=""[^>]*aria-label="${locked[0]!.champion.name}, `);
+    const lockedButton = new RegExp(`<button[^>]*class="champ[^"]*is-locked[^"]*"[^>]*disabled=""[^>]*>(?:(?!</button>)[\\s\\S])*<span class="champ-name">${locked[0]!.champion.name}</span>`);
     expect(out).toMatch(lockedButton);
   });
 

@@ -11,7 +11,7 @@ import {
 const synthetic = buildSyntheticActiveDataset(30);
 
 function expectOk(res: ImportResult) {
-  if (!res.ok) throw new Error("expected ok but got issues: " + JSON.stringify(res.issues));
+  if (!res.ok) throw new Error(`expected ok but got issues: ${JSON.stringify(res.issues)}`);
   return res;
 }
 function expectFail(res: ImportResult) {

@@ -1,0 +1,2 @@
+# False positive in history: a test comparing `e.key === sig.signatureG1ChampionId` (a champion id, not a credential). The line was rewritten afterwards.
+b60ae990dbb6bb1f4dba9e55f075a157a517b8b9:tests/stats.test.ts:generic-api-key:83

@@ -177,7 +177,7 @@ describe("data-guard: content of data files", () => {
       expect(json.code, field).toBe(1);
       expect(json.out).toContain(field);
       const csv = run("data-guard.mjs", gitRepo({ "fixtures/players.csv": `id,${field},role\n1,x,top\n` }));
-      expect(csv.code, "csv " + field).toBe(1);
+      expect(csv.code, `csv ${field}`).toBe(1);
     }
   });
 
@@ -198,7 +198,7 @@ describe("data-guard: content of data files", () => {
   it("fails on GRID API markers and on oversized data files", () => {
     expect(run("data-guard.mjs", gitRepo({ "fixtures/cfg.json": '{"url":"https://api.grid.gg/x"}' })).code).toBe(1);
     expect(run("data-guard.mjs", gitRepo({ "fixtures/cfg.json": '{"key":"GRID_API_KEY"}' })).code).toBe(1);
-    const big = gitRepo({ "fixtures/rows.csv": "a,b\n" + "1,2\n".repeat(300_000) });
+    const big = gitRepo({ "fixtures/rows.csv": `a,b\n${"1,2\n".repeat(300_000)}` });
     const res = run("data-guard.mjs", big);
     expect(res.code).toBe(1);
     expect(res.out).toContain("larger than 1 MiB");
@@ -228,7 +228,7 @@ describe("ip-scan: *grid* names, restricted names and unscannable files", () => 
     ];
     for (const [file, text, needle] of cases) {
       const res = run("ip-scan.mjs", makeProject({ [file]: text }));
-      expect(res.code, file + " " + needle).toBe(1);
+      expect(res.code, `${file} ${needle}`).toBe(1);
       expect(res.out).toContain(needle);
     }
     const ok = makeProject({ "src/a.ts": "const c = 'Vorgath'; // Iron Fang, Ember Covenant", "README.md": "Vorgath and Void Sentinels", "docs/b.md": "Ashen vs Garenic" });
@@ -259,7 +259,7 @@ describe("ip-scan: *grid* names, restricted names and unscannable files", () => 
   });
 
   it("refuses text files over 2 MB instead of silently skipping them", () => {
-    const root = makeProject({ "src/big.json": "[" + '"a",'.repeat(600_000) + '"b"]' });
+    const root = makeProject({ "src/big.json": `[${'"a",'.repeat(600_000)}"b"]` });
     const res = run("ip-scan.mjs", root);
     expect(res.code).toBe(1);
     expect(res.out).toContain("larger than 2 MB");

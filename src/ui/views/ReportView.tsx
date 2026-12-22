@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { buildReportModel, reportToHtml, reportToJson, reportToMarkdown } from "../../report/matchPrep.ts";
 import { downloadText, openHtmlInNewTab } from "../download.ts";
-import { Card } from "../kit.tsx";
+import { Card, PreviewPre } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
 type Tab = "md" | "html" | "json";
@@ -9,7 +9,7 @@ type Tab = "md" | "html" | "json";
 export function ReportView() {
   const { state } = useStore();
   const [tab, setTab] = useState<Tab>("md");
-  const [generatedOn, setGeneratedOn] = useState(() => new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC");
+  const [generatedOn, setGeneratedOn] = useState(() => `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
   const frame = useRef<HTMLIFrameElement>(null);
   const model = useMemo(() => buildReportModel(state, generatedOn), [state, generatedOn]);
   const md = useMemo(() => reportToMarkdown(model), [model]);
@@ -37,7 +37,7 @@ export function ReportView() {
             <button type="button" className="btn" onClick={() => frame.current?.contentWindow?.print()} disabled={tab !== "html"} title="Switch to the HTML preview first">
               Print / save as PDF
             </button>
-            <button type="button" className="btn" onClick={() => setGeneratedOn(new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC")}>
+            <button type="button" className="btn" onClick={() => setGeneratedOn(`${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`)}>
               Refresh
             </button>
           </div>
@@ -59,8 +59,16 @@ export function ReportView() {
             </button>
           ))}
         </div>
-        {tab === "md" && <pre className="preview" data-testid="report-md">{md}</pre>}
-        {tab === "json" && <pre className="preview" data-testid="report-json">{json}</pre>}
+        {tab === "md" && (
+          <PreviewPre testId="report-md" label="Markdown report preview">
+            {md}
+          </PreviewPre>
+        )}
+        {tab === "json" && (
+          <PreviewPre testId="report-json" label="JSON report preview">
+            {json}
+          </PreviewPre>
+        )}
         {tab === "html" && <iframe ref={frame} className="preview-frame" title="Printable report preview" sandbox="allow-same-origin allow-modals" srcDoc={html} />}
       </Card>
     </div>

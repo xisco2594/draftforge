@@ -6,7 +6,7 @@ import { downloadText, readFileText } from "../download.ts";
 import { Badge, Card } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
-export function DataView() {
+export function DataImportView() {
   const { state, dispatch } = useStore();
   const ds = state.dataset;
   const [text, setText] = useState("");
@@ -94,7 +94,7 @@ export function DataView() {
             Download sample CSV (12 series)
           </button>
         </div>
-        {result && result.ok && (
+        {result?.ok && (
           <div className="alert alert-green" role="status" data-testid="import-ok">
             <strong>Import OK.</strong> {result.stats.rows} rows, {result.stats.series} series, {result.stats.games} games, {result.stats.teams} teams, {result.stats.champions} champions. The dataset is now active.
             {result.warnings.length > 0 && (
@@ -110,8 +110,8 @@ export function DataView() {
           <div className="alert alert-red" role="alert" data-testid="import-errors">
             <strong>Import rejected: {result.issues.length + result.hiddenIssueCount} problem(s). Nothing was changed.</strong>
             <ul>
-              {result.issues.map((i, idx) => (
-                <li key={idx}>
+              {result.issues.map((i) => (
+                <li key={`${i.where}|${i.message}`}>
                   <code>{i.where}</code>: {i.message}
                 </li>
               ))}

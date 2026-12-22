@@ -142,7 +142,7 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
       const champ = a ? ds.roster.championsById.get(a.championId) : undefined;
       return (
         <li key={key} className={champ ? "slot filled" : "slot"} title={champ ? champ.name : "empty"}>
-          {champ ? <Glyph champion={champ} size={34} /> : <span className="slot-empty" aria-label="empty slot" />}
+          {champ ? <Glyph champion={champ} size={34} /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
           {champ && <span className="slot-name">{champ.name}</span>}
           {extra && champ && <span className="slot-role">{extra}</span>}
         </li>
@@ -265,7 +265,6 @@ function ChampionPicker() {
                 disabled={disabled}
                 onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
                 title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
-                aria-label={`${v.champion.name}, ${v.champion.primaryRole}${lockText ? ", " + lockText : ""}${v.status.kind === "used" ? ", used in this game" : ""}`}
               >
                 <Glyph champion={v.champion} size={40} />
                 <span className="champ-name">{v.champion.name}</span>

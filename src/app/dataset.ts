@@ -1,10 +1,8 @@
 import {
   ARCHETYPES,
-  ROLES,
   type Champion,
   type FearlessMode,
   type HistoricalSeries,
-  type Role,
   type Team,
 } from "../engine/types.ts";
 import { generateSyntheticDataset, type PlantedSignalsConfig } from "../synth/index.ts";
@@ -54,10 +52,6 @@ export function buildSyntheticActiveDataset(
     planted: ds.roster.plantedSignals,
     notes: ["Planted signals are known and verified by tests; the model is illustrative only."],
   };
-}
-
-export function isRole(value: string): value is Role {
-  return (ROLES as readonly string[]).includes(value);
 }
 
 export function isArchetype(value: string): boolean {

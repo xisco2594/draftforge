@@ -80,7 +80,7 @@ describe("Planted signal recovery via computeOpponentTendencies", () => {
 
     // G1 signature champion appears near the top of G1 picks
     const sigChampShift = report.championShiftG1VsLate.find(
-      (e) => e.key === sig.signatureG1ChampionId
+      (entry) => sig.signatureG1ChampionId === entry.key
     );
     expect(sigChampShift).toBeDefined();
     expect(sigChampShift!.game1.proportion).toBeGreaterThan(0.35);

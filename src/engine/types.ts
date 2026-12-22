@@ -15,7 +15,6 @@ export type Archetype = (typeof ARCHETYPES)[number];
 export const PATCHES = ["P1", "P2", "P3"] as const;
 /** Patch identifier. Synthetic data uses P1..P3; imported DF v1 data may use any non-empty label. */
 export type PatchId = string;
-export type SyntheticPatchId = (typeof PATCHES)[number];
 
 export type Side = "blue" | "red";
 export type DraftActionType = "ban" | "pick";

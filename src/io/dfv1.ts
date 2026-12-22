@@ -47,12 +47,12 @@ const MAX_REPORTED_ISSUES = 40;
 
 const emptyToUndefined = (v: unknown) => (v === "" || v === null ? undefined : v);
 const text = (field: string) =>
-  z.string({ required_error: `${field} is required`, invalid_type_error: `${field} must be text` }).trim().min(1, `${field} must not be empty`);
+  z.string({ error: (iss) => (iss.input === undefined ? `${field} is required` : `${field} must be text`) }).trim().min(1, `${field} must not be empty`);
 const int = (field: string, min: number, max: number) =>
   z.preprocess(
     (v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v),
     z
-      .number({ required_error: `${field} is required`, invalid_type_error: `${field} must be a whole number` })
+      .number({ error: (iss) => (iss.input === undefined ? `${field} is required` : `${field} must be a whole number`) })
       .int(`${field} must be a whole number`)
       .min(min, `${field} must be between ${min} and ${max}`)
       .max(max, `${field} must be between ${min} and ${max}`)
@@ -64,21 +64,21 @@ export const DfRowSchema = z.object({
   patch: text("patch"),
   blue_team: text("blue_team"),
   red_team: text("red_team"),
-  winner_side: z.preprocess(emptyToUndefined, z.enum(["blue", "red"], { errorMap: () => ({ message: "winner_side must be blue, red or empty" }) }).optional()),
+  winner_side: z.preprocess(emptyToUndefined, z.enum(["blue", "red"], { error: "winner_side must be blue, red or empty" }).optional()),
   order: int("order", 1, MAX_DRAFT_ORDER),
-  side: z.enum(["blue", "red"], { errorMap: () => ({ message: "side must be blue or red" }) }),
-  action: z.enum(["ban", "pick"], { errorMap: () => ({ message: "action must be ban or pick" }) }),
+  side: z.enum(["blue", "red"], { error: "side must be blue or red" }),
+  action: z.enum(["ban", "pick"], { error: "action must be ban or pick" }),
   champion: text("champion"),
-  role: z.preprocess(emptyToUndefined, z.enum(ROLES, { errorMap: () => ({ message: "role must be top, jungle, mid, bot, support or empty" }) }).optional()),
+  role: z.preprocess(emptyToUndefined, z.enum(ROLES, { error: "role must be top, jungle, mid, bot, support or empty" }).optional()),
 });
 export type DfRow = z.infer<typeof DfRowSchema>;
 
 const FearlessModeSchema = z.enum(["shared", "per_team", "off"], {
-  errorMap: () => ({ message: "fearless_mode must be shared, per_team or off" }),
+  error: "fearless_mode must be shared, per_team or off",
 });
 
 export const DfDocumentSchema = z.object({
-  schema: z.literal(DF_V1_SCHEMA_ID, { errorMap: () => ({ message: `schema must be "${DF_V1_SCHEMA_ID}"` }) }).optional(),
+  schema: z.literal(DF_V1_SCHEMA_ID, { error: `schema must be "${DF_V1_SCHEMA_ID}"` }).optional(),
   fearless_mode: FearlessModeSchema.optional(),
   champions: z
     .array(
@@ -89,7 +89,7 @@ export const DfDocumentSchema = z.object({
       })
     )
     .optional(),
-  rows: z.array(z.unknown(), { required_error: "rows is required", invalid_type_error: "rows must be an array" }),
+  rows: z.array(z.unknown(), { error: (iss) => (iss.input === undefined ? "rows is required" : "rows must be an array") }),
 });
 
 export interface ImportIssue {
@@ -527,6 +527,6 @@ export function datasetToDfV1Csv(dataset: ActiveDataset, maxSeries?: number): st
       DF_V1_COLUMNS.map((c) => csvEscape(String((r as Record<string, unknown>)[c] ?? ""))).join(",")
     );
   }
-  return lines.join("\n") + "\n";
+  return `${lines.join("\n")}\n`;
 }
 

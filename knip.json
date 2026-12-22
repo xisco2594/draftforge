@@ -1,0 +1,14 @@
+{
+  "entry": [
+    "scripts/*.{mjs,ts}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{mjs,ts}",
+    "tests/**/*.{ts,tsx}"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": [
+    "ffmpeg"
+  ]
+}

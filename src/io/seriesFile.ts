@@ -47,7 +47,7 @@ const SeriesStateSchema = z.object({
 });
 
 export const SavedSeriesSchema = z.object({
-  schema: z.literal(SERIES_FILE_SCHEMA_ID, { errorMap: () => ({ message: `schema must be "${SERIES_FILE_SCHEMA_ID}"` }) }),
+  schema: z.literal(SERIES_FILE_SCHEMA_ID, { error: `schema must be "${SERIES_FILE_SCHEMA_ID}"` }),
   datasetKind: z.enum(["synthetic", "imported"]),
   datasetLabel: z.string(),
   ourTeamId: z.string().min(1),

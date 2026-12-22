@@ -6,7 +6,18 @@
     <title>DraftForge — Fearless Draft Series Planner</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-live="polite" aria-label="Loading DraftForge">
+        <div class="boot-block boot-head"></div>
+        <div class="boot-block boot-line"></div>
+        <div class="boot-grid">
+          <div class="boot-block boot-card"></div>
+          <div class="boot-block boot-card"></div>
+        </div>
+        <span class="sr-only">Loading DraftForge...</span>
+      </div>
+    </div>
+    <noscript><p class="boot-noscript">DraftForge is a client-side app and needs JavaScript enabled.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

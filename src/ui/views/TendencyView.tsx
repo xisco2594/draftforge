@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { championName, teamName } from "../../app/dataset.ts";
 import { evidenceSeries, rivalTendencies } from "../../app/selectors.ts";
 import type { AppState } from "../../app/state.ts";
 import type { RankedTendency, FearlessShiftEntry } from "../../engine/stats.ts";
 import { ROLES, type HistoricalSeries, type Role, type Side } from "../../engine/types.ts";
-import { Badge, Card, Glyph, WilsonRange, fmtPct } from "../kit.tsx";
+import { Badge, Card, Glyph, WilsonRange, fmtPct, TableScroll } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
 interface Evidence {
@@ -29,6 +29,11 @@ function gameLine(state: AppState, s: HistoricalSeries, teamId: string): string[
 function EvidenceDrawer({ evidence, onClose }: { evidence: Evidence; onClose: () => void }) {
   const { state } = useStore();
   const list = useMemo(() => evidenceSeries(state, evidence.ids), [state, evidence]);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // The drawer opens on an explicit click, so moving focus into it is expected (and Escape / Close return control).
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -42,7 +47,7 @@ function EvidenceDrawer({ evidence, onClose }: { evidence: Evidence; onClose: ()
           <h2>Evidence</h2>
           <p className="muted">{evidence.title}</p>
         </div>
-        <button type="button" className="btn" onClick={onClose} autoFocus>
+        <button type="button" className="btn" ref={closeRef} onClick={onClose}>
           Close
         </button>
       </header>
@@ -84,7 +89,8 @@ function RateTable({
       {rows.length === 0 ? (
         <p className="muted">No data for the current filters.</p>
       ) : (
-        <table className="data">
+        <TableScroll label={String(title)}>
+<table className="data">
           <thead>
             <tr>
               <th>Tendency</th>
@@ -117,6 +123,7 @@ function RateTable({
             ))}
           </tbody>
         </table>
+</TableScroll>
       )}
     </Card>
   );
@@ -128,7 +135,8 @@ function ShiftTable({ title, rows, label }: { title: string; rows: readonly Fear
       {rows.length === 0 ? (
         <p className="muted">No data for the current filters.</p>
       ) : (
-        <table className="data">
+        <TableScroll label={String(title)}>
+<table className="data">
           <thead>
             <tr>
               <th>Key</th>
@@ -155,6 +163,7 @@ function ShiftTable({ title, rows, label }: { title: string; rows: readonly Fear
             ))}
           </tbody>
         </table>
+</TableScroll>
       )}
     </Card>
   );

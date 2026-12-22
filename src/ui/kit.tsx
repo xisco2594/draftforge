@@ -7,6 +7,7 @@ import { renderChampionGlyphSvg } from "../synth/index.ts";
 /** Generated geometric champion glyph (escaped SVG built in code by src/synth/glyph.ts). */
 export function Glyph({ champion, size = 36 }: { champion: Pick<Champion, "id" | "name" | "primaryRole">; size?: number }) {
   const svg = useMemo(() => renderChampionGlyphSvg(champion, size), [champion, size]);
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: the SVG is generated in code by renderChampionGlyphSvg and every user-supplied string (champion name) goes through escapeXml in src/synth/glyph.ts.
   return <span className="glyph" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -61,6 +62,27 @@ export function WilsonRange({ est }: { est: WilsonEstimate }) {
 
 export function fmtPct(x: number, digits = 1): string {
   return `${(x * 100).toFixed(digits)}%`;
+}
+
+/** Horizontal scroll container for wide tables: keyboard focusable and named, so scrolling works without a mouse (WCAG 2.1.1). */
+export function TableScroll({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a horizontally scrollable region must be keyboard focusable (axe scrollable-region-focusable, WCAG 2.1.1).
+    <section className="table-scroll" aria-label={label} tabIndex={0}>
+      {children}
+    </section>
+  );
+}
+
+/** Scrollable <pre> preview (report Markdown / JSON): focusable and named for the same reason as TableScroll. */
+export function PreviewPre({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable preview must be keyboard focusable (WCAG 2.1.1).
+    // biome-ignore lint/a11y/useSemanticElements: a scrollable <pre> needs a named region role; there is no semantic element for it.
+    <pre className="preview" data-testid={testId} tabIndex={0} role="region" aria-label={label}>
+      {children}
+    </pre>
+  );
 }
 
 export function Badge({ tone, children }: { tone: "cyan" | "amber" | "red" | "green" | "grey"; children: ReactNode }) {

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { championName, teamName } from "../../app/dataset.ts";
 import { rivalTendencies, whatIfResult } from "../../app/selectors.ts";
-import { Badge, Card, Glyph, WilsonRange, fmtPct } from "../kit.tsx";
+import { Badge, Card, Glyph, WilsonRange, fmtPct, TableScroll } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
 export function WhatIfView() {
@@ -76,7 +76,8 @@ export function WhatIfView() {
                 <p>
                   <strong>Recommendation.</strong> {result.recommendation}
                 </p>
-                <table className="data">
+                <TableScroll label={"Ban impact by role"}>
+<table className="data">
                   <thead>
                     <tr>
                       <th>Branch</th>
@@ -103,8 +104,10 @@ export function WhatIfView() {
                     ))}
                   </tbody>
                 </table>
+</TableScroll>
                 <h3>What {rivalName} played instead (G1-G2 pivots)</h3>
-                <table className="data">
+                <TableScroll label={"Pivot picks"}>
+<table className="data">
                   <thead>
                     <tr>
                       <th>Pivot pick</th>
@@ -128,6 +131,7 @@ export function WhatIfView() {
                     ))}
                   </tbody>
                 </table>
+</TableScroll>
               </>
             )}
             <p className="muted small">{result.disclaimer}</p>
@@ -143,7 +147,8 @@ export function WhatIfView() {
                     {r.role} - {r.playerHandle} <span className="muted">comfort on {bannedChamp?.name}: {fmtPct(r.comfortOnBannedChamp, 0)}, {r.totalViable} viable total</span>{" "}
                     {r.acceleratesCollapse && <Badge tone="red">accelerates pool collapse</Badge>}
                   </h3>
-                  <table className="data">
+                  <TableScroll label={`${r.role} pool comfort`}>
+<table className="data">
                     <thead>
                       <tr>
                         <th>Game</th>
@@ -173,6 +178,7 @@ export function WhatIfView() {
                       </tr>
                     </tbody>
                   </table>
+</TableScroll>
                 </div>
               ))
             )}
