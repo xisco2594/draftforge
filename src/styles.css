@@ -253,3 +253,152 @@ label{font-size:.9rem}
 .boot-failed .boot-block{animation:none;opacity:.5} .boot-fail{padding:16px;border:1px solid var(--red);border-radius:var(--radius);background:#3a1519} .boot-fail[hidden]{display:none} .boot-fail p{margin:0 0 12px}
 .bar-vs-amber{background:var(--amber);border-color:var(--amber)} @media(forced-colors:active){.bar-vs-amber{forced-color-adjust:none}}
 .boot-failed .boot-block,.boot-failed .boot-grid,.boot-failed .sr-only{display:none}
+
+/* ===== WORKFLOW v1.1 Aesthetic Layer (REGLA_ESTETICA_UI_LOCAL.md + DESIGN.md) ===== */
+:root{
+  --bg:oklch(0.16 0.01 260);
+  --panel:oklch(0.20 0.01 260);
+  --elevated:oklch(0.24 0.012 260);
+  --border:oklch(1 0 0 / 0.08);
+  --text:oklch(0.96 0 0);
+  --muted:oklch(0.70 0.01 260);
+  --accent:oklch(0.78 0.16 75);
+  --ok:oklch(0.72 0.15 150);
+  --warn:oklch(0.78 0.15 80);
+  --err:oklch(0.62 0.20 25);
+  --blue-side:#38bdf8;
+  --blue-side-soft:#7dd3fc;
+  --red-side:#f43f5e;
+  --red-side-soft:#fda4af;
+  --role-top:#60a5fa;
+  --role-jungle:#34d399;
+  --role-mid:#c084fc;
+  --role-bot:#fb7185;
+  --role-support:#38bdf8;
+  --surface:var(--panel);
+  --surface-2:var(--bg);
+  --line:var(--border);
+  --radius:6px;
+  --radius-lg:10px;
+}
+html,body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* Compact topbar & context bar for above-the-fold density */
+.app{max-width:1400px;padding:0 clamp(12px,2vw,20px) 24px}
+.topbar{padding:10px 0 8px;gap:8px 20px;border-bottom:1px solid var(--border)}
+.topbar::after{width:84px;height:2px;background:var(--accent)}
+.brand{gap:10px}
+.brand-mark{width:22px;height:22px;border-width:2px;border-color:var(--accent);border-right-color:var(--blue-side);border-bottom-color:var(--red-side)}
+.brand h1{font-size:1.25rem;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.brand p{font-size:.78rem;color:var(--muted)}
+.nav{gap:4px}
+.nav-link{min-height:36px;padding:0 12px;border-radius:6px;font-size:.84rem;background:var(--panel);border-color:var(--border)}
+.nav-link:hover{border-color:var(--accent);background:var(--elevated)}
+.nav-link.active{background:var(--accent);color:#111;border-color:var(--accent);box-shadow:none}
+.context{margin:8px 0 8px;padding:6px 12px;border-radius:8px;font-size:.8rem;background:var(--panel);border:1px solid var(--border)}
+.main{padding-top:2px;min-height:0}
+
+/* Strict Red Side = Crimson/Coral (#f43f5e), never Amber */
+.dot-blue{background:var(--blue-side)}
+.dot-red{background:var(--red-side)}
+.side.side-blue,.side-blue.side{border-left-color:var(--blue-side)}
+.side.side-red,.side-red.side{border-left-color:var(--red-side)}
+.order-chip.side-blue{border-color:color-mix(in srgb,var(--blue-side) 35%,transparent);border-left-color:var(--blue-side)}
+.order-chip.side-red{border-color:color-mix(in srgb,var(--red-side) 40%,transparent);border-left-color:var(--red-side)}
+.order-chip.next{background:var(--accent);color:#111;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn-blue{border-color:var(--blue-side);color:var(--blue-side-soft)}
+.btn-red{border-color:var(--red-side);color:var(--red-side-soft)}
+.btn-red:hover:not(:disabled){border-color:var(--red-side-soft);background:color-mix(in srgb,var(--red-side) 18%,var(--elevated))}
+.dbar-blue{background:var(--blue-side)}
+.dbar-red{background:var(--red-side)}
+.side-text-blue{color:var(--blue-side-soft);font-weight:600}
+.side-text-red{color:var(--red-side-soft);font-weight:600}
+.game-card.current{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+
+/* Collapsible Series Setup bar */
+.setup-drawer{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.setup-summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 14px;cursor:pointer;min-height:42px;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}
+.setup-summary::-webkit-details-marker{display:none}
+.setup-summary:hover{background:var(--elevated)}
+.setup-summary-main{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.setup-title{font-size:.86rem;font-weight:600;color:var(--text)}
+.setup-pill{font-size:.76rem;font-family:var(--mono);padding:2px 8px;border-radius:6px;background:var(--elevated);border:1px solid var(--border);color:var(--muted)}
+.setup-matchup{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:500}
+.setup-summary-right{display:flex;align-items:center;gap:8px}
+.setup-toggle-pill{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--elevated);color:var(--text)}
+.setup-drawer[open] .setup-toggle-pill{border-color:var(--accent);color:var(--accent)}
+.setup-body{padding:12px 14px 14px;border-top:1px solid var(--border);background:var(--bg)}
+
+/* Board Workspace: Split-Pane on Desktop + Non-Overlapping Next Action Bar */
+.board-workspace{display:flex;flex-direction:column;gap:10px}
+.board-split{display:grid;grid-template-columns:1fr;gap:12px}
+.board-pane,.picker-pane{min-width:0;display:flex;flex-direction:column;gap:10px}
+.board-workspace .card{padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--border);box-shadow:none}
+.board-workspace .card-head{margin-bottom:8px;padding-bottom:8px}
+.board-workspace .card-head h2{font-size:1rem;font-weight:600}
+.board-workspace .scoreline{font-size:.88rem;margin:0 0 8px}
+.board-workspace .order-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.board-workspace .order-phase{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px}
+.board-workspace .phase-label{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;font-weight:600}
+.board-workspace .order-chips{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px}
+.board-workspace .order-chip{min-height:26px;padding:2px 6px;font-size:.72rem;border-radius:6px;border-left-width:3px}
+.board-workspace .game-card{padding:10px 12px;border-radius:8px;background:var(--bg)}
+.board-workspace .game-card h3{font-size:.92rem;margin-bottom:8px}
+.board-workspace .slot{width:66px;min-height:58px;padding:4px 2px;font-size:.68rem;border-radius:6px}
+.board-workspace .slot-empty{width:28px;height:28px}
+.fearless-footnote{margin:2px 0 0}
+
+/* Role Filter Pills & Champion Grid with Role Accents */
+.picker-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.picker-tools input[type="search"]{flex:1 1 180px;min-height:36px;border-radius:6px;background:var(--bg);border:1px solid var(--border);padding:6px 10px;font-size:.86rem}
+.role-pills{display:flex;flex-wrap:wrap;gap:4px;border:0;margin:0;padding:0;min-width:0} .file-btn{flex-direction:row;align-items:center;color:var(--text);font-size:inherit}
+.role-pill{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:6px;border:1px solid var(--border);background:var(--elevated);color:var(--muted);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms,color 150ms}
+.role-pill:hover{color:var(--text);border-color:var(--muted)}
+.role-pill.active{background:var(--accent);color:#111;border-color:var(--accent)}
+.role-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.role-dot.role-top{background:var(--role-top)}
+.role-dot.role-jungle{background:var(--role-jungle)}
+.role-dot.role-mid{background:var(--role-mid)}
+.role-dot.role-bot{background:var(--role-bot)}
+.role-dot.role-support{background:var(--role-support)}
+.role-pill.active .role-dot{box-shadow:0 0 0 1.5px #111}
+
+.champ-grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}
+.champ{position:relative;padding:8px 4px 6px;border-radius:6px;background:var(--elevated);border:1px solid var(--border);border-top-width:2px;font-size:.78rem;gap:3px;min-height:82px;transition:transform 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms,background-color 150ms}
+.champ:hover:not(:disabled){transform:translateY(-1px);border-color:var(--accent);background:color-mix(in srgb,var(--elevated) 85%,var(--accent))}
+.champ.role-top{border-top-color:var(--role-top)}
+.champ.role-jungle{border-top-color:var(--role-jungle)}
+.champ.role-mid{border-top-color:var(--role-mid)}
+.champ.role-bot{border-top-color:var(--role-bot)}
+.champ.role-support{border-top-color:var(--role-support)}
+.champ-name{font-weight:600;line-height:1.15}
+.champ-meta{font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.champ.is-locked{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--bg))}
+
+/* Compact Next Action Bar (pinned cleanly below split panes on desktop, in-flow on mobile: 0 overlap) */
+.next-action-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 14px;border-radius:10px;background:var(--elevated);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));box-shadow:0 4px 16px oklch(0 0 0 / 0.25)}
+.next-action-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.86rem}
+.next-kicker{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.next-step{font-size:.78rem;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text)}
+.next-action-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.next-action-controls .btn-small{min-height:32px;padding:4px 10px}
+
+@media(min-width:1080px){
+  .board-workspace{height:calc(100vh - 134px);min-height:580px;overflow:hidden}
+  .setup-drawer{flex:none}
+  .board-split{flex:1;min-height:0;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:stretch}
+  .board-pane,.picker-pane{min-height:0;overflow-y:auto;padding-right:4px;scrollbar-gutter:stable}
+  .board-pane>.card,.picker-pane>.card{overflow:visible}
+  .next-action-bar{flex:none}
+}
+@media(max-width:1079px){
+  .board-workspace .order-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .next-action-bar{order:-1}
+}
+@media(max-width:560px){
+  .board-workspace .order-strip{grid-template-columns:1fr}
+  .nav-link{min-height:40px;font-size:.82rem;padding:0 10px}
+  .role-pill{min-height:38px;padding:0 10px}
+  .btn-small{min-height:36px;padding:4px 12px}
+}

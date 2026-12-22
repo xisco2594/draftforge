@@ -15,6 +15,13 @@ const FEARLESS: readonly { id: FearlessMode; label: string }[] = [
   { id: "per_team", label: "Per team (soft): picks are locked for the team that played them" },
   { id: "off", label: "Off: standard draft" },
 ];
+const ROLE_LABELS: Record<Role, string> = {
+  top: "Top",
+  jungle: "Jgl",
+  mid: "Mid",
+  bot: "Bot",
+  support: "Sup",
+};
 
 /**
  * Initial values of the Series setup form, always derived from the store (the single source of truth):
@@ -42,6 +49,7 @@ function SeriesSetup() {
   const { state, dispatch } = useStore();
   const ds = state.dataset;
   const init = seriesSetupDefaults(state);
+  const { blueTeam, redTeam } = currentTeams(state);
   const [format, setFormat] = useState<SeriesFormat>(init.format);
   const [fearless, setFearless] = useState<FearlessMode>(init.fearless);
   const [patch, setPatch] = useState(init.patch);
@@ -51,79 +59,100 @@ function SeriesSetup() {
   // The current series' patch must always be selectable, even when the dataset does not list it (for example a loaded file).
   const patches = ds.patches.includes(state.series.patch) ? ds.patches : [state.series.patch, ...ds.patches];
   return (
-    <Card title="Series setup" actions={<Badge tone="grey">{state.series.seriesId}</Badge>}>
-      <form
-        className="grid-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          dispatch({ type: "newSeries", input: { format, fearlessMode: fearless, patch, ourTeamId: our, rivalTeamId: rival, ourSide } });
-        }}
-      >
-        <label>
-          Format
-          <select value={format} onChange={(e) => setFormat(e.target.value as SeriesFormat)}>
-            {FORMATS.map((f) => (
-              <option key={f} value={f}>
-                {f === "bo1" ? "Bo1" : f === "bo3" ? "Bo3" : "Bo5"}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Fearless mode
-          <select value={fearless} onChange={(e) => setFearless(e.target.value as FearlessMode)}>
-            {FEARLESS.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Patch
-          <select value={patch} onChange={(e) => setPatch(e.target.value)}>
-            {patches.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Our team
-          <select value={our} onChange={(e) => setOur(e.target.value)}>
-            {ds.roster.teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Rival team
-          <select value={rival} onChange={(e) => setRival(e.target.value)}>
-            {ds.roster.teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Our side in Game 1
-          <select value={ourSide} onChange={(e) => setOurSide(e.target.value as Side)}>
-            <option value="blue">Blue</option>
-            <option value="red">Red</option>
-          </select>
-        </label>
-        <div className="form-actions">
-          <button type="submit" className="btn btn-primary">
-            Start new series
-          </button>
-          <span className="muted">Starting a new series discards the current one (use Save JSON first).</span>
-        </div>
-      </form>
-    </Card>
+    <details className="setup-drawer">
+      <summary className="setup-summary">
+        <span className="setup-summary-main">
+          <strong className="setup-title">Series setup</strong>
+          <span className="setup-pill">{state.series.config.format.toUpperCase()}</span>
+          <span className="setup-pill">Fearless {state.series.config.fearlessMode}</span>
+          <span className="setup-pill">Patch {state.series.patch}</span>
+          <span className="setup-matchup">
+            <span className="side-dot dot-blue" aria-hidden="true" />
+            <span>{blueTeam.name}</span>
+            <span className="muted">vs</span>
+            <span className="side-dot dot-red" aria-hidden="true" />
+            <span>{redTeam.name}</span>
+          </span>
+        </span>
+        <span className="setup-summary-right">
+          <Badge tone="grey">{state.series.seriesId}</Badge>
+          <span className="setup-toggle-pill">Configure</span>
+        </span>
+      </summary>
+      <div className="setup-body">
+        <form
+          className="grid-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            dispatch({ type: "newSeries", input: { format, fearlessMode: fearless, patch, ourTeamId: our, rivalTeamId: rival, ourSide } });
+          }}
+        >
+          <label>
+            Format
+            <select value={format} onChange={(e) => setFormat(e.target.value as SeriesFormat)}>
+              {FORMATS.map((f) => (
+                <option key={f} value={f}>
+                  {f === "bo1" ? "Bo1" : f === "bo3" ? "Bo3" : "Bo5"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Fearless mode
+            <select value={fearless} onChange={(e) => setFearless(e.target.value as FearlessMode)}>
+              {FEARLESS.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Patch
+            <select value={patch} onChange={(e) => setPatch(e.target.value)}>
+              {patches.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Our team
+            <select value={our} onChange={(e) => setOur(e.target.value)}>
+              {ds.roster.teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Rival team
+            <select value={rival} onChange={(e) => setRival(e.target.value)}>
+              {ds.roster.teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Our side in Game 1
+            <select value={ourSide} onChange={(e) => setOurSide(e.target.value as Side)}>
+              <option value="blue">Blue</option>
+              <option value="red">Red</option>
+            </select>
+          </label>
+          <div className="form-actions">
+            <button type="submit" className="btn btn-primary">
+              Start new series
+            </button>
+            <span className="muted">Starting a new series discards the current one (use Save JSON first).</span>
+          </div>
+        </form>
+      </div>
+    </details>
   );
 }
 
@@ -142,7 +171,7 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
       const champ = a ? ds.roster.championsById.get(a.championId) : undefined;
       return (
         <li key={key} className={champ ? "slot filled" : "slot"} title={champ ? champ.name : "empty"}>
-          {champ ? <Glyph champion={champ} size={34} decorative /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
+          {champ ? <Glyph champion={champ} size={30} decorative /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
           {champ && <span className="slot-name">{champ.name}</span>}
           {extra && champ && <span className="slot-role">{extra}</span>}
         </li>
@@ -165,7 +194,7 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
     <div className={isCurrent ? "game-card current" : "game-card"} aria-current={isCurrent ? "true" : undefined}>
       <h3>
         Game {game.gameNumber} {isCurrent && <Badge tone="amber">current</Badge>}{" "}
-        <span className="muted">
+        <span className="muted num">
           {game.actions.length}/{slots.length} actions
         </span>
       </h3>
@@ -178,10 +207,10 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
 }
 
 const ORDER_PHASES = [
-  ["ban1", "Ban phase 1"],
-  ["pick1", "Pick phase 1"],
-  ["ban2", "Ban phase 2"],
-  ["pick2", "Pick phase 2"],
+  ["ban1", "Ban 1"],
+  ["pick1", "Pick 1"],
+  ["ban2", "Ban 2"],
+  ["pick2", "Pick 2"],
 ] as const;
 
 function DraftOrderStrip() {
@@ -235,26 +264,35 @@ function ChampionPicker() {
     <Card
       title={
         nextSlot
-          ? `Choose champion: ${nextSlot.side === "blue" ? "Blue" : "Red"} ${nextSlot.action} (step ${nextSlot.order}/${state.series.config.draftOrder.length})`
-          : "Draft complete"
+          ? `Champion Pool · ${nextSlot.side === "blue" ? "Blue" : "Red"} ${nextSlot.action} (${nextSlot.order}/${state.series.config.draftOrder.length})`
+          : "Champion Pool · Draft complete"
       }
       actions={<Badge tone={lockedCount > 0 ? "amber" : "grey"}>{lockedCount} Fearless-locked</Badge>}
     >
       <div className="picker-tools">
         <input type="search" aria-label="Search champion" placeholder="Search champion..." value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select aria-label="Filter by role" value={role} onChange={(e) => setRole(e.target.value as Role | "all")}>
-          <option value="all">All roles</option>
+        <fieldset className="role-pills" aria-label="Filter by role">
+          <button type="button" className={role === "all" ? "role-pill active" : "role-pill"} aria-pressed={role === "all"} onClick={() => setRole("all")}>
+            All
+          </button>
           {ROLES.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
+            <button
+              key={r}
+              type="button"
+              className={role === r ? `role-pill role-${r} active` : `role-pill role-${r}`}
+              aria-pressed={role === r}
+              onClick={() => setRole(r)}
+            >
+              <span className={`role-dot role-${r}`} aria-hidden="true" />
+              {ROLE_LABELS[r]}
+            </button>
           ))}
-        </select>
+        </fieldset>
       </div>
       <ul className="champ-grid">
         {shown.map((v) => {
           const disabled = v.status.kind !== "available";
-          const cls = ["champ", v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].join(" ");
+          const cls = ["champ", `role-${v.champion.primaryRole}`, v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].filter(Boolean).join(" ");
           const lockText =
             v.lockedFor.length === 2 ? "LOCKED (both)" : v.lockedFor[0] === "blue" ? "LOCKED (Blue)" : v.lockedFor[0] === "red" ? "LOCKED (Red)" : "";
           return (
@@ -266,9 +304,9 @@ function ChampionPicker() {
                 onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
                 title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
               >
-                <Glyph champion={v.champion} size={40} decorative />
+                <Glyph champion={v.champion} size={36} decorative />
                 <span className="champ-name">{v.champion.name}</span>{" "}
-                <span className="champ-meta">{v.champion.primaryRole}</span>{" "}
+                <span className={`champ-meta role-tag-${v.champion.primaryRole}`}>{v.champion.primaryRole}</span>{" "}
                 {lockText && (
                   <span className="lock-tag">
                     {lockText}
@@ -282,6 +320,51 @@ function ChampionPicker() {
         })}
       </ul>
     </Card>
+  );
+}
+
+function NextActionBar() {
+  const { state, dispatch } = useStore();
+  const { game, blueTeam, redTeam, nextSlot } = currentTeams(state);
+  const score = getSeriesScore(state.series);
+  const lockedCount = useMemo(() => championViews(state).filter((v) => v.lockedFor.length > 0).length, [state]);
+  const totalSlots = state.series.config.draftOrder.length;
+  return (
+    <section className="next-action-bar" aria-label="Next action">
+      <div className="next-action-info">
+        <span className="next-kicker">Next action</span>
+        {nextSlot ? (
+          <>
+            <span className="next-step num">
+              Step {nextSlot.order}/{totalSlots}
+            </span>
+            <span className={`side-dot dot-${nextSlot.side}`} aria-hidden="true" />
+            <strong>{nextSlot.side === "blue" ? blueTeam.name : redTeam.name}</strong>
+            <span className={`next-verb side-text-${nextSlot.side}`}>
+              {nextSlot.side === "blue" ? "Blue" : "Red"} {nextSlot.action}
+            </span>
+          </>
+        ) : score.finished ? (
+          <strong>Series finished · {seriesScoreLine(state)}</strong>
+        ) : (
+          <strong>Game {game.gameNumber} draft complete · Record winner</strong>
+        )}
+      </div>
+      <div className="next-action-controls">
+        <Badge tone={lockedCount > 0 ? "amber" : "grey"}>{lockedCount} locked</Badge>
+        {!nextSlot && !score.finished && game.winnerSide === undefined && (
+          <>
+            <button type="button" className="btn btn-small btn-blue" onClick={() => dispatch({ type: "completeGame", winner: "blue" })}>
+              {blueTeam.name} won
+            </button>
+            <button type="button" className="btn btn-small btn-red" onClick={() => dispatch({ type: "completeGame", winner: "red" })}>
+              {redTeam.name} won
+            </button>
+          </>
+        )}
+        <span className="next-progress num">{game.actions.length}/{totalSlots} done</span>
+      </div>
+    </section>
   );
 }
 
@@ -323,78 +406,87 @@ export function BoardView() {
   }
 
   return (
-    <div className="stack">
+    <div className="board-workspace">
       <SeriesSetup key={seriesSetupKey(state)} />
-      <Card
-        title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}
-        actions={
-          <div className="btn-row">
-            <button type="button" className="btn" onClick={() => dispatch({ type: "undo" })} disabled={state.series.history.length === 0} title="Ctrl+Z">
-              Undo
-            </button>
-            <button type="button" className="btn" onClick={() => dispatch({ type: "redo" })} disabled={state.series.future.length === 0} title="Ctrl+Y">
-              Redo
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() =>
-                downloadText(
-                  `draftforge-series-${state.series.seriesId}.json`,
-                  "application/json",
-                  serializeSeries({ series: state.series, ourTeamId: state.ourTeamId, rivalTeamId: state.rivalTeamId, datasetKind: ds.kind, datasetLabel: ds.label })
-                )
-              }
-            >
-              Save JSON
-            </button>
-            <label className="btn file-btn">
-              Load JSON
-              <input
-                type="file"
-                accept="application/json,.json"
-                onChange={(e) => {
-                  void onLoad(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          </div>
-        }
-      >
-        <p className="scoreline">
-          <strong>{seriesScoreLine(state)}</strong> - Game {game.gameNumber} of up to {maxGamesForFormat(state.series.config.format)} - Blue {blueTeam.name} vs Red {redTeam.name}
-          {score.finished && <Badge tone="green">Series finished</Badge>}
-        </p>
-        {alerts.length > 0 && (
-          <div className="alert alert-amber" role="status">
-            <strong>Pool pressure alert:</strong> {alerts.length} role(s) at or below 3 viable champions. See the Pool Pressure view.
-          </div>
-        )}
-        <DraftOrderStrip />
-        {complete && !score.finished && game.winnerSide === undefined && (
-          <div className="alert alert-cyan" role="status">
-            <strong>Draft complete.</strong> Record the winner to lock this game's picks and start the next one:
-            <span className="btn-row">
-              <button type="button" className="btn btn-blue" onClick={() => dispatch({ type: "completeGame", winner: "blue" })}>
-                {blueTeam.name} (Blue) won
-              </button>
-              <button type="button" className="btn btn-red" onClick={() => dispatch({ type: "completeGame", winner: "red" })}>
-                {redTeam.name} (Red) won
-              </button>
-            </span>
-          </div>
-        )}
-        <div className="games">
-          {state.series.games.map((g, i) => (
-            <GameCard key={g.gameNumber} game={g} index={i} />
-          ))}
+      <div className="board-split">
+        <div className="board-pane">
+          <Card
+            title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}
+            actions={
+              <div className="btn-row">
+                <button type="button" className="btn" onClick={() => dispatch({ type: "undo" })} disabled={state.series.history.length === 0} title="Ctrl+Z">
+                  Undo
+                </button>
+                <button type="button" className="btn" onClick={() => dispatch({ type: "redo" })} disabled={state.series.future.length === 0} title="Ctrl+Y">
+                  Redo
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    downloadText(
+                      `draftforge-series-${state.series.seriesId}.json`,
+                      "application/json",
+                      serializeSeries({ series: state.series, ourTeamId: state.ourTeamId, rivalTeamId: state.rivalTeamId, datasetKind: ds.kind, datasetLabel: ds.label })
+                    )
+                  }
+                >
+                  Save JSON
+                </button>
+                <label className="btn file-btn">
+                  Load JSON
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={(e) => {
+                      void onLoad(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            }
+          >
+            <p className="scoreline">
+              <strong>{seriesScoreLine(state)}</strong> - Game {game.gameNumber} of up to {maxGamesForFormat(state.series.config.format)} - Blue {blueTeam.name} vs Red {redTeam.name}
+              {score.finished && <Badge tone="green">Series finished</Badge>}
+            </p>
+            {alerts.length > 0 && (
+              <div className="alert alert-amber" role="status">
+                <strong>Pool pressure alert:</strong> {alerts.length} role(s) at or below 3 viable champions. See the Pool Pressure view.
+              </div>
+            )}
+            <DraftOrderStrip />
+            {complete && !score.finished && game.winnerSide === undefined && (
+              <div className="alert alert-cyan" role="status">
+                <strong>Draft complete.</strong> Record the winner to lock this game's picks and start the next one:
+                <span className="btn-row">
+                  <button type="button" className="btn btn-blue" onClick={() => dispatch({ type: "completeGame", winner: "blue" })}>
+                    {blueTeam.name} (Blue) won
+                  </button>
+                  <button type="button" className="btn btn-red" onClick={() => dispatch({ type: "completeGame", winner: "red" })}>
+                    {redTeam.name} (Red) won
+                  </button>
+                </span>
+              </div>
+            )}
+            <div className="games">
+              {state.series.games.map((g, i) => (
+                <GameCard key={g.gameNumber} game={g} index={i} />
+              ))}
+            </div>
+          </Card>
+          <p className="muted small fearless-footnote">
+            Picked in earlier games (Fearless-locked as the mode dictates): {Array.from(new Set(state.series.games.slice(0, state.series.currentGameIndex).flatMap((g) => g.actions.filter((a) => a.action === "pick").map((a) => championName(ds, a.championId))))).join(", ") || "none yet"}.
+          </p>
         </div>
-      </Card>
-      {!(score.finished && complete) && <ChampionPicker />}
-      <p className="muted">
-        Picked in earlier games (Fearless-locked as the mode dictates): {Array.from(new Set(state.series.games.slice(0, state.series.currentGameIndex).flatMap((g) => g.actions.filter((a) => a.action === "pick").map((a) => championName(ds, a.championId))))).join(", ") || "none yet"}.
-      </p>
+        {!(score.finished && complete) && (
+          <div className="picker-pane">
+            <ChampionPicker />
+          </div>
+        )}
+      </div>
+      <NextActionBar />
     </div>
   );
 }

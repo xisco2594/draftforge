@@ -2,44 +2,44 @@
   "note": "Reviewed media: every file below was captured from the built app on the 100% synthetic pack (fictional champions and teams, generated glyphs). Regenerate with scripts/media-manifest.mjs --write only after reviewing the new media.",
   "files": {
     "docs/demo/draftforge-demo.mp4": {
-      "sha256": "c1237d0bee9d49ce187631eff62989d1b8433303abc3a65faf38aa69ee5cf8f4",
-      "bytes": 1426432
+      "sha256": "f6f1d87f81742023a9bc9c5eb47e91c80dd342ebd27654071b1cbc23ee4182c4",
+      "bytes": 1538396
     },
     "docs/demo/storyboard.json": {
       "sha256": "e37aed725a80197541b39bbd87920f7ac50b551d0c7655eed1d2a4fb26874cc1",
       "bytes": 2263
     },
     "docs/screens/board-game2-locks.png": {
-      "sha256": "934debd81858e85d8c2d448558be785555c960be46363715f4aaf0a0cbb279e4",
-      "bytes": 381016
+      "sha256": "41e8d5dc93f8519e8915ccf43b7a83b512ae7ccb878dcfcd5de71a958f520e2f",
+      "bytes": 234948
     },
     "docs/screens/edge.png": {
-      "sha256": "b32d1794e7d3b5296d90af1ec5717f7e616434503ab4d7763b14abe202c28a1c",
-      "bytes": 139987
+      "sha256": "446bb719fb9e22354693669299544a8797c6f45dde53f53693a468321b6fb603",
+      "bytes": 122269
     },
     "docs/screens/mobile-board.png": {
-      "sha256": "bdcd9d7ddee6c445932bb078e1c9cffdfd7655e8252e61b7c520e3369c22a82a",
-      "bytes": 434730
+      "sha256": "832bef58542dafe1e125ab3dcf7858de3d98ba4b2752afce3963f0cecd3dd531",
+      "bytes": 362326
     },
     "docs/screens/mobile-edge.png": {
-      "sha256": "9ec2ed4e5421ffc77be1f3b5d2301c932206e89a189fcc8691cfdcea47b696d8",
-      "bytes": 137542
+      "sha256": "eae9a055dd9493e587a345ce009d26f7021c78db6500a26ecd219b02a5933720",
+      "bytes": 111002
     },
     "docs/screens/pool.png": {
-      "sha256": "f2782b9f4503c0e121349c58d392e4defce11b6c7b5f06b975647f35fa1ad319",
-      "bytes": 227512
+      "sha256": "f3b951563dab1fdeb22daa2c63f14d4be83d8e3c0f6100513afba6bdbb985359",
+      "bytes": 208925
     },
     "docs/screens/report.png": {
-      "sha256": "6e544abd627a52c050cddf1fbc3285a049fa0a19a52f41e7ff454bae7829e13d",
-      "bytes": 127624
+      "sha256": "6e8ff4af83e5fa37e683cd91c7cf12d3847ffa378d4abf516df68ee088b039f9",
+      "bytes": 117532
     },
     "docs/screens/tendencies-evidence.png": {
-      "sha256": "6dc3106c0831d7f562a6f9c02fb3aa99cd0807a2426c64707bfc3047de238678",
-      "bytes": 224516
+      "sha256": "9766f015357d72f4af99c848f8d651d5c611dbb76066fa0f8640f65a829cc3be",
+      "bytes": 210152
     },
     "docs/screens/whatif-insufficient.png": {
-      "sha256": "3a6cec0c5568a32c4d1008a40641a104de1f2a4825edb88da22527f425ca4950",
-      "bytes": 116045
+      "sha256": "de972976989274ea7ff4bcb893472d8401cceeb2401b20f168da4d1dc729dea5",
+      "bytes": 99951
     }
   }
 }
