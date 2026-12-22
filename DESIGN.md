@@ -1,6 +1,6 @@
-﻿# DraftForge — DESIGN.md
+# DraftForge — DESIGN.md
 
-Inherits dark-mode OKLCH tokens from `REGLA_ESTETICA_UI_LOCAL.md` (§2).
+Dark-mode OKLCH design system and layout specification for DraftForge.
 
 ## Surface & Text Tokens (OKLCH Dark Mode)
 - `--bg: oklch(0.16 0.01 260)` (canvas)

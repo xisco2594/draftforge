@@ -2,7 +2,7 @@
 
 How to read this: each row is a requirement the project set for itself (README, `.junie/guidelines.md`, AI_SHOWCASE) or an obligation that follows from the project's own rules, the evidence in the repository, and a command that verifies it. "Verified" means a command in this repository exits 0 and asserts the point; "Documented" means the repository describes it but no command can prove it.
 
-**Official rules:** they are not stored in this repository. A verified summary of what could be read, with source links, is in the section "Official rules: what was verified and what was not" at the end; everything the sources did not show is marked `SIN_DATO` and must be checked by the maintainer on the official page. Nothing here claims eligibility.
+**Official rules:** they are not stored in this repository. A verified summary of what could be read, with source links, is in the section "Official rules: what was verified and what was not" at the end; everything the sources did not show is marked `UNVERIFIED` and must be checked by the maintainer on the official page. Nothing here claims eligibility.
 
 Run everything in one go: `npm ci && npm run check` (typecheck, tests, guards, build, headless-Chrome smoke).
 
@@ -38,7 +38,7 @@ Run everything in one go: `npm ci && npm run check` (typecheck, tests, guards, b
 | Q4 | No horizontal page overflow at 390 px and 1440 px on all 7 routes; no console errors; each route has one h1 and one main | built app | `npm run build && npm run smoke` (headless Chrome) | Verified |
 | Q5 | Type-check, unit/property/UI tests, guards and build pass from a clean install | `package.json`, `.github/workflows/ci.yml` | `npm ci && npm run check` | Verified locally; CI status: `gh run list -R xisco2594/draftforge` |
 | Q6 | CI runs on every push and pull request (tsc, test, guards, build, smoke) | `.github/workflows/ci.yml` | `gh run list -R xisco2594/draftforge --workflow ci.yml` | Verified by the run list at submission time |
-| Q7 | Demo: silent captioned walkthrough and screenshots are reproducible from versioned scripts | `scripts/smoke-demo.mjs`, `scripts/capture-demo.mjs`, `scripts/encode-demo.mjs`, `docs/demo/storyboard.json`, `src/app/demo.ts` (`?demo=` scenarios) | `node scripts/capture-demo.mjs --list`; `npx vitest run tests/demo.test.ts` | Documented and reproducible. The MP4 itself is binary: the captions are ffmpeg overlays, not app UI |
+| Q7 | Demo: silent captioned walkthrough and screenshots are reproducible from versioned scripts | `scripts/smoke-demo.mjs`, `scripts/capture-demo.mjs`, `scripts/encode-demo.mjs`, `docs/demo/storyboard.json`, `src/app/demo.ts` (`?demo=` scenarios) | `node scripts/capture-demo.mjs --list`; `npx vitest run tests/demo.test.ts` | Documented and reproducible (79.0 s, 1920x1080, 25 fps, H.264, 0 audio streams). Captions are ffmpeg overlays, not app UI |
 | Q8 | Repository is private; the Pages workflow is manual only, so nothing is deployed automatically | `.github/workflows/pages.yml` (`workflow_dispatch`) | `gh repo view xisco2594/draftforge --json visibility` | Verified at submission time |
 
 ## AI assistance and tools
@@ -46,11 +46,12 @@ Run everything in one go: `npm ci && npm run check` (typecheck, tests, guards, b
 | # | Requirement | Evidence | Status |
 |---|---|---|---|
 | A1 | AI use is described factually with defects found and how output is checked | `AI_SHOWCASE.md`, `docs/ai-log/` | Documented |
-| A2 | JetBrains tooling used during development | `AI_SHOWCASE.md` (WebStorm 2026.3.2 installed and the project opened on 2026-12-21), committed `.idea/` files without machine state, `.junie/guidelines.md` | Documented only. No IDE log is included, so this cannot be verified from the repository |
+| A3 | Methodology write-up (Devpost Sec. 4): architecture, statistical/heuristic methods, validation and limits | `docs/METHODOLOGY_WRITEUP.md`, `docs/DRAFT_EDGE_METHODOLOGY.md` | Documented |
+| A2 | JetBrains tooling used during development | `AI_SHOWCASE.md` (WebStorm 2026.3.2 installed and project opened on 2026-12-21; real WebStorm/Junie session write-up explicitly marked pending), committed `.idea/` files without machine state, `.junie/guidelines.md` | Pending real WebStorm/Junie session documentation before submission |
 
 ## Official rules: what was verified and what was not
 
-Checked on 2026-12-22 (Europe/Madrid) by public web search. The Devpost rules page itself returned HTTP 403 to automated fetches, so its **full text was not read**: only the excerpts that a search engine returned from it, plus the JetBrains announcement, are used below. Nothing in this section was invented. Whatever those sources did not show is `SIN_DATO` (pending verification by a person on the official page).
+Checked on 2026-12-22 (Europe/Madrid) by public web search. The Devpost rules page itself returned HTTP 403 to automated fetches, so its **full text was not read**: only the excerpts that a search engine returned from it, plus the JetBrains announcement, are used below. Nothing in this section was invented. Whatever those sources did not show is marked `UNVERIFIED` (pending manual verification on the official rules page).
 
 Official sources:
 
@@ -62,13 +63,13 @@ Official sources:
 | Dates | Registration and submission: 2026-11-17 11:00 PT to 2027-01-12 11:00 PT (the Devpost banner shows "Jan 12, 2027 @ 2:00pm EST", the same instant; it is 20:00 in Madrid, CET, by conversion). Judging: 2027-01-27 to 2027-02-03 (3:00 pm PT). Winners announced 2027-02-08 after 12:00 pm PT | Rules s.1 (excerpt); blog | Deadline is 2027-01-12 |
 | What to build | "Build or significantly update a working project using at least one JetBrains tool" (a JetBrains IDE such as IntelliJ IDEA, PyCharm, WebStorm, Rider or DataGrip; JetBrains Air; the AI coding agent Junie), in one of three categories. The League of Legends category is "macro scouting and draft management", and its description mentions a draft organizer that tracks champion pools, picks, bans and Fearless Draft restrictions across a series | Rules s.4 (excerpt); blog | DraftForge targets this category. JetBrains use is documented (A2), not proven |
 | GRID data | "GRID data is optional" | Rules s.4 (excerpt); blog | DraftForge ships and deploys none |
-| Submission contents | A link to a working demo if the project is a website, otherwise a judge-accessible build in any format (for example a repository with install instructions); a demonstration video. The blog adds: a public code repository with an open-source license, a description of the approach and the JetBrains tools used, and a demo video of up to three minutes | Rules s.4 (excerpt); blog | The video is about 80 s (within 3 min per the blog). The repository is **private** today and has an MIT license: a public repository is required by the blog's summary, and making it public is a separate decision for the maintainer |
+| Submission contents | A link to a working demo if the project is a website, otherwise a judge-accessible build in any format (for example a repository with install instructions); a demonstration video. The blog adds: a public code repository with an open-source license, a description of the approach and the JetBrains tools used, and a demo video of up to three minutes | Rules s.4 (excerpt); blog | The demo video is 79.0 s (1920x1080, 25 fps, H.264, silent; within the 3-minute limit noted in the blog). The repository is **private** today and has an MIT license: a public repository is required by the blog's summary, and making it public is a separate decision for the maintainer |
 | Judging | Five equally weighted criteria: (1) Technological Implementation: how thoroughly and skillfully JetBrains tools are used, genuine effort, a working non-trivial implementation; (2) Design: a complete, coherent product experience, not just a technical proof of concept; (3) Potential Impact: a credible, specific case for solving a real problem for a real audience; (4) Quality of the Idea: creative, novel, different from existing concepts; (5) Presentation: the video shows the project working end to end and communicates the problem, the audience and why it matters | Rules s.6 (excerpt) | Not scored here. This matrix is organised by the project's own requirements, not by the judges' |
 | Open-source components | Allowed if their licenses are complied with and the submission builds on and enhances them | Rules (excerpt) | Dependencies are listed in `package.json` and `package-lock.json`; no license audit of the dependency tree is included |
 | Optional bonus | "Best AI-Powered Workflow Story": a short case study, post or video about how JetBrains IDEs, Air or Junie were used | Blog | `AI_SHOWCASE.md` is a candidate; not submitted |
 | Prizes | USD 25,000 pool; per category winner USD 6,000 plus GDC travel, runner-up USD 2,000; bonus award USD 1,000 | Blog | Informational |
 
-### `SIN_DATO` (not shown by any source read; verify on https://cloud9.devpost.com/rules)
+### Unverified items (not shown in public excerpts; verify on https://cloud9.devpost.com/rules)
 
 | Item | Why it is open |
 |---|---|

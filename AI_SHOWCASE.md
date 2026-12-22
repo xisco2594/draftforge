@@ -44,4 +44,8 @@ Three model audits (a cloud model and two local models) scored the repository 7.
 - The synthetic data and the Draft Edge model are illustrative. They do not predict real matches.
 
 ## Demo recording
-`docs/demo/draftforge-demo.mp4` is a silent 1920x1080 walkthrough (about 80 seconds) of the built app on the synthetic pack. Its frames are viewport captures taken by `scripts/capture-demo.mjs --frames` from the `?demo=` scenarios listed in `docs/demo/storyboard.json`, and it is encoded by `scripts/encode-demo.mjs` with ffmpeg. The captions are drawn by ffmpeg over the frames; they are not part of the app. The previous video (recorded with an earlier UI and an unversioned script) was replaced because it predated the heuristic-index labelling.
+`docs/demo/draftforge-demo.mp4` is a silent 1920x1080 walkthrough (79.0 s, 25 fps, H.264, 0 audio streams) of the built app on the synthetic pack. Its frames are viewport captures taken by `scripts/capture-demo.mjs --frames` from the `?demo=` scenarios listed in `docs/demo/storyboard.json`, and it is encoded by `scripts/encode-demo.mjs` with ffmpeg. The captions are drawn by ffmpeg over the frames; they are not part of the app. The previous video (recorded with an earlier UI and an unversioned script) was replaced because it predated the heuristic-index labelling.
+
+## WebStorm & Junie workflow (Devpost submission note)
+- [PENDIENTE — documentar uso real de WebStorm / Junie antes de enviar a Devpost]
+- Current factual baseline in this repository: WebStorm 2026.3.2 was installed and opened on this repository on 2026-12-21 (creating the clean `.idea/` project files), and `.junie/guidelines.md` defines the agent rules. Concrete WebStorm/Junie development sessions, prompts, and screenshots must be recorded here once executed, without fabricating prior usage.

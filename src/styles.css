@@ -254,7 +254,7 @@ label{font-size:.9rem}
 .bar-vs-amber{background:var(--amber);border-color:var(--amber)} @media(forced-colors:active){.bar-vs-amber{forced-color-adjust:none}}
 .boot-failed .boot-block,.boot-failed .boot-grid,.boot-failed .sr-only{display:none}
 
-/* ===== WORKFLOW v1.1 Aesthetic Layer (REGLA_ESTETICA_UI_LOCAL.md + DESIGN.md) ===== */
+/* ===== OKLCH Design Tokens & Workspace Layout (DESIGN.md) ===== */
 :root{
   --bg:oklch(0.16 0.01 260);
   --panel:oklch(0.20 0.01 260);
@@ -403,7 +403,7 @@ html,body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45
   .btn-small{min-height:36px;padding:4px 12px}
 }
 
-/* ===== WORKFLOW v1.1 Pass 2 (Hermes Cloud P1/P2 Fixes) ===== */
+/* ===== Compact Board Slots & Responsive Toolbar Layout ===== */
 .app:has(main[data-route="board"]) .context{display:none}
 .board-workspace .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .board-workspace .slot{width:100%;min-height:54px;padding:4px 2px;font-size:.7rem;border-radius:6px}
@@ -426,7 +426,7 @@ html,body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45
   .board-pane .card-actions .btn{justify-content:center;width:100%;min-height:36px;padding:4px 8px;font-size:.82rem}
 }
 
-/* ===== WORKFLOW v1.1 Pass 3 (Strict Amber Exclusivity + Mobile 1-Row Setup) ===== */
+/* ===== Accent Exclusivity & Compact Mobile Setup Row ===== */
 .game-card.current{border-color:oklch(1 0 0 / 0.24);box-shadow:0 0 0 1px oklch(1 0 0 / 0.12)}
 .role-pill.active{background:oklch(0.32 0.015 260);color:var(--text);border-color:oklch(1 0 0 / 0.35)}
 .role-pill.active .role-dot{box-shadow:0 0 0 1.5px var(--text)}
@@ -443,7 +443,7 @@ html,body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45
   .board-pane .card-actions .btn{padding:4px 4px;font-size:.75rem;min-height:32px;white-space:nowrap}
 }
 
-/* ===== WORKFLOW v1.1 Pass 4 (Mobile 5-slot zero-overlap + compact Next Action) ===== */
+/* ===== Mobile 5-Slot Grid & Compact Next-Action Bar ===== */
 .board-workspace .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
 .board-workspace .slot{width:100%!important;min-width:0!important;max-width:100%;min-height:50px;padding:4px 2px;box-sizing:border-box}
 .board-workspace .slot-empty{width:24px;height:24px}
