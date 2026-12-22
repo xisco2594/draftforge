@@ -193,7 +193,7 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
   return (
     <div className={isCurrent ? "game-card current" : "game-card"} aria-current={isCurrent ? "true" : undefined}>
       <h3>
-        Game {game.gameNumber} {isCurrent && <Badge tone="amber">current</Badge>}{" "}
+        Game {game.gameNumber} {isCurrent && <Badge tone="grey">current</Badge>}{" "}
         <span className="muted num">
           {game.actions.length}/{slots.length} actions
         </span>
