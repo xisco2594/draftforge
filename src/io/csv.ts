@@ -56,6 +56,17 @@ export function parseCsv(text: string): CsvRow[] {
   return rows;
 }
 
+/**
+ * Spreadsheets run cells that start with = + - @ (or tab / CR) as formulas. The CSV export therefore prefixes such text with a
+ * single quote (OWASP guidance); csvUnneutralize removes it again on import, so DF v1 CSV round-trips losslessly.
+ */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+export function csvUnneutralize(value: string): string {
+  return value.startsWith("'") && FORMULA_START.test(value.slice(1)) ? value.slice(1) : value;
+}
+
 export function csvEscape(value: string): string {
-  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  const safe = FORMULA_START.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }

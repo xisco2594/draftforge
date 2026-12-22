@@ -42,7 +42,7 @@ function RoleRow({ r }: { r: RolePoolPressure }) {
           const c = ds.roster.championsById.get(p.championId);
           return (
             <li key={p.championId} className="chip" title={`comfort ${fmtPct(p.comfort, 0)}`}>
-              {c && <Glyph champion={c} size={22} />}
+              {c && <Glyph champion={c} size={22} decorative />}
               {championName(ds, p.championId)} <span className="muted">{fmtPct(p.comfort, 0)}</span>
             </li>
           );

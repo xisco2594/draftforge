@@ -1,14 +1,23 @@
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RIOT_LEGAL_NOTICE } from "../legal.ts";
 import type { Champion } from "../engine/types.ts";
 import type { WilsonEstimate } from "../engine/types.ts";
 import { renderChampionGlyphSvg } from "../synth/index.ts";
 
 /** Generated geometric champion glyph (escaped SVG built in code by src/synth/glyph.ts). */
-export function Glyph({ champion, size = 36 }: { champion: Pick<Champion, "id" | "name" | "primaryRole">; size?: number }) {
+export function Glyph({
+  champion,
+  size = 36,
+  decorative = false,
+}: {
+  champion: Pick<Champion, "id" | "name" | "primaryRole">;
+  size?: number;
+  /** Hide from assistive tech when the champion name is already rendered next to the glyph (avoids announcing it twice). */
+  decorative?: boolean;
+}) {
   const svg = useMemo(() => renderChampionGlyphSvg(champion, size), [champion, size]);
   // biome-ignore lint/security/noDangerouslySetInnerHtml: the SVG is generated in code by renderChampionGlyphSvg and every user-supplied string (champion name) goes through escapeXml in src/synth/glyph.ts.
-  return <span className="glyph" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <span className="glyph" style={{ width: size, height: size }} {...(decorative ? { "aria-hidden": true } : {})} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export function Bar({
@@ -16,15 +25,18 @@ export function Bar({
   max = 1,
   tone = "cyan",
   label,
+  against,
 }: {
   value: number;
   max?: number;
   tone?: "cyan" | "amber" | "red" | "green";
   label: string;
+  /** Colour of the remaining track, for a two-sided comparison (value vs. the rest) such as Blue vs. Red. */
+  against?: "amber";
 }) {
   const pct = max <= 0 ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <div className="bar" role="img" aria-label={label}>
+    <div className={against ? `bar bar-vs-${against}` : "bar"} role="img" aria-label={label}>
       <div className={`bar-fill tone-${tone}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -64,11 +76,33 @@ export function fmtPct(x: number, digits = 1): string {
   return `${(x * 100).toFixed(digits)}%`;
 }
 
-/** Horizontal scroll container for wide tables: keyboard focusable and named, so scrolling works without a mouse (WCAG 2.1.1). */
+/** True while the element actually scrolls (content wider/taller than the box). Re-measured after every render and on resize. */
+function useOverflows<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setOverflows(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  });
+  return [ref, overflows] as const;
+}
+
+/**
+ * Horizontal scroll container for wide tables. It joins the tab order only while it really scrolls, so keyboard users can
+ * scroll it without a mouse (WCAG 2.1.1, axe scrollable-region-focusable) and are not given dead tab stops otherwise.
+ */
 export function TableScroll({ label, children }: { label: string; children: ReactNode }) {
+  const [ref, scrolls] = useOverflows<HTMLElement>();
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a horizontally scrollable region must be keyboard focusable (axe scrollable-region-focusable, WCAG 2.1.1).
-    <section className="table-scroll" aria-label={label} tabIndex={0}>
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard focusable (axe scrollable-region-focusable, WCAG 2.1.1).
+    <section ref={ref} className="table-scroll" aria-label={label} tabIndex={scrolls ? 0 : undefined}>
       {children}
     </section>
   );
@@ -76,10 +110,11 @@ export function TableScroll({ label, children }: { label: string; children: Reac
 
 /** Scrollable <pre> preview (report Markdown / JSON): focusable and named for the same reason as TableScroll. */
 export function PreviewPre({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
+  const [ref, scrolls] = useOverflows<HTMLPreElement>();
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable preview must be keyboard focusable (WCAG 2.1.1).
     // biome-ignore lint/a11y/useSemanticElements: a scrollable <pre> needs a named region role; there is no semantic element for it.
-    <pre className="preview" data-testid={testId} tabIndex={0} role="region" aria-label={label}>
+    <pre ref={ref} className="preview" data-testid={testId} tabIndex={scrolls ? 0 : undefined} role="region" aria-label={label}>
       {children}
     </pre>
   );

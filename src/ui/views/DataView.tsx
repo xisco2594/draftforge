@@ -6,6 +6,17 @@ import { downloadText, readFileText } from "../download.ts";
 import { Badge, Card } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
+/** Stable React keys for a bounded issue list: location + message + occurrence number (identical issues stay distinct). */
+function keyIssues<T extends { where: string; message: string }>(issues: readonly T[]): { issue: T; key: string }[] {
+  const seen = new Map<string, number>();
+  return issues.map((issue) => {
+    const base = `${issue.where}\u0000${issue.message}`;
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return { issue, key: `${base}\u0000${n}` };
+  });
+}
+
 export function DataImportView() {
   const { state, dispatch } = useStore();
   const ds = state.dataset;
@@ -110,8 +121,8 @@ export function DataImportView() {
           <div className="alert alert-red" role="alert" data-testid="import-errors">
             <strong>Import rejected: {result.issues.length + result.hiddenIssueCount} problem(s). Nothing was changed.</strong>
             <ul>
-              {result.issues.map((i) => (
-                <li key={`${i.where}|${i.message}`}>
+              {keyIssues(result.issues).map(({ issue: i, key }) => (
+                <li key={key}>
                   <code>{i.where}</code>: {i.message}
                 </li>
               ))}

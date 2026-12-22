@@ -30,9 +30,15 @@ function EvidenceDrawer({ evidence, onClose }: { evidence: Evidence; onClose: ()
   const { state } = useStore();
   const list = useMemo(() => evidenceSeries(state, evidence.ids), [state, evidence]);
   const closeRef = useRef<HTMLButtonElement>(null);
-  // The drawer opens on an explicit click, so moving focus into it is expected (and Escape / Close return control).
+  const openerRef = useRef<HTMLElement | null>(null);
+  // The drawer opens on an explicit click: remember the opener, move focus to Close, and give focus back when the drawer closes.
   useEffect(() => {
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
+    return () => {
+      const opener = openerRef.current;
+      if (opener?.isConnected && !(opener as HTMLButtonElement).disabled) opener.focus();
+    };
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -89,41 +95,46 @@ function RateTable({
       {rows.length === 0 ? (
         <p className="muted">No data for the current filters.</p>
       ) : (
-        <TableScroll label={String(title)}>
-<table className="data">
-          <thead>
-            <tr>
-              <th>Tendency</th>
-              <th className="num">Rate</th>
-              <th className="num">n</th>
-              <th>95% Wilson interval</th>
-              <th>Evidence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key}>
-                <td>
-                  {glyph?.(r.key)} {label(r.key)}
-                </td>
-                <td className="num">{fmtPct(r.estimate.proportion)}</td>
-                <td className="num">{r.estimate.total}</td>
-                <td className="wilson-cell">
-                  <WilsonRange est={r.estimate} />
-                  <span className="small">
-                    [{fmtPct(r.estimate.lower)}, {fmtPct(r.estimate.upper)}] {r.estimate.insufficientSample && <Badge tone="amber">low n</Badge>}
-                  </span>
-                </td>
-                <td>
-                  <button type="button" className="btn btn-small" onClick={() => onEvidence({ title: `${title}: ${label(r.key)}`, ids: r.evidenceSeriesIds })}>
-                    {r.evidenceSeriesIds.length} series
-                  </button>
-                </td>
+        <TableScroll label={title}>
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Tendency</th>
+                <th className="num">Rate</th>
+                <th className="num">n</th>
+                <th>95% Wilson interval</th>
+                <th>Evidence</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-</TableScroll>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key}>
+                  <td>
+                    {glyph?.(r.key)} {label(r.key)}
+                  </td>
+                  <td className="num">{fmtPct(r.estimate.proportion)}</td>
+                  <td className="num">{r.estimate.total}</td>
+                  <td className="wilson-cell">
+                    <WilsonRange est={r.estimate} />
+                    <span className="small">
+                      [{fmtPct(r.estimate.lower)}, {fmtPct(r.estimate.upper)}] {r.estimate.insufficientSample && <Badge tone="amber">low n</Badge>}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      aria-label={`${r.evidenceSeriesIds.length} series: ${label(r.key)}`}
+                      onClick={() => onEvidence({ title: `${title}: ${label(r.key)}`, ids: r.evidenceSeriesIds })}
+                    >
+                      {r.evidenceSeriesIds.length} series
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
     </Card>
   );
@@ -135,35 +146,35 @@ function ShiftTable({ title, rows, label }: { title: string; rows: readonly Fear
       {rows.length === 0 ? (
         <p className="muted">No data for the current filters.</p>
       ) : (
-        <TableScroll label={String(title)}>
-<table className="data">
-          <thead>
-            <tr>
-              <th>Key</th>
-              <th className="num">G1</th>
-              <th className="num">n(G1)</th>
-              <th className="num">G3+</th>
-              <th className="num">n(G3+)</th>
-              <th className="num">Shift</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key}>
-                <td>{label(r.key)}</td>
-                <td className="num">{fmtPct(r.game1.proportion)}</td>
-                <td className="num">{r.game1.total}</td>
-                <td className="num">{fmtPct(r.lateGames.proportion)}</td>
-                <td className="num">{r.lateGames.total}</td>
-                <td className="num">
-                  {r.delta >= 0 ? "+" : ""}
-                  {(r.delta * 100).toFixed(1)} pp {r.insufficientSample && <Badge tone="amber">low n</Badge>}
-                </td>
+        <TableScroll label={title}>
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th className="num">G1</th>
+                <th className="num">n(G1)</th>
+                <th className="num">G3+</th>
+                <th className="num">n(G3+)</th>
+                <th className="num">Shift</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-</TableScroll>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key}>
+                  <td>{label(r.key)}</td>
+                  <td className="num">{fmtPct(r.game1.proportion)}</td>
+                  <td className="num">{r.game1.total}</td>
+                  <td className="num">{fmtPct(r.lateGames.proportion)}</td>
+                  <td className="num">{r.lateGames.total}</td>
+                  <td className="num">
+                    {r.delta >= 0 ? "+" : ""}
+                    {(r.delta * 100).toFixed(1)} pp {r.insufficientSample && <Badge tone="amber">low n</Badge>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
     </Card>
   );

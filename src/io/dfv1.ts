@@ -5,7 +5,7 @@
  * Validation is strict (zod + cross-row rules) and never throws: problems are returned as readable issues.
  */
 import { z } from "zod";
-import { csvEscape, parseCsv } from "./csv.ts";
+import { csvEscape, csvUnneutralize, parseCsv } from "./csv.ts";
 import {
   isArchetype,
   sortedPatches,
@@ -50,7 +50,7 @@ const text = (field: string) =>
   z.string({ error: (iss) => (iss.input === undefined ? `${field} is required` : `${field} must be text`) }).trim().min(1, `${field} must not be empty`);
 const int = (field: string, min: number, max: number) =>
   z.preprocess(
-    (v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v),
+    (v) => (typeof v === "string" && /^[+-]?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : v), // decimal text only: no hex, exponent or "Infinity"
     z
       .number({ error: (iss) => (iss.input === undefined ? `${field} is required` : `${field} must be a whole number`) })
       .int(`${field} must be a whole number`)
@@ -197,7 +197,7 @@ export function parseDfV1(input: string, options: ImportOptions = {}): ImportRes
       }
       const obj: Record<string, string> = {};
       cols.forEach((c, i) => {
-        obj[c] = (r.cells[i] ?? "").trim();
+        obj[c] = csvUnneutralize((r.cells[i] ?? "").trim());
       });
       const res = DfRowSchema.safeParse(obj);
       if (res.success) located.push({ where, row: res.data });

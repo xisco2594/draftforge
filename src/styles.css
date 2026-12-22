@@ -250,3 +250,5 @@ label{font-size:.9rem}
 .fatal pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:.85rem}
 
 .table-scroll{overflow-x:auto;max-width:100%} .table-scroll:focus-visible{outline-offset:-3px}
+.boot-failed .boot-block{animation:none;opacity:.5} .boot-fail{padding:16px;border:1px solid var(--red);border-radius:var(--radius);background:#3a1519} .boot-fail[hidden]{display:none} .boot-fail p{margin:0 0 12px}
+.bar-vs-amber{background:var(--amber);border-color:var(--amber)} @media(forced-colors:active){.bar-vs-amber{forced-color-adjust:none}}

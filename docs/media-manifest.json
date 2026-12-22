@@ -10,36 +10,36 @@
       "bytes": 2263
     },
     "docs/screens/board-game2-locks.png": {
-      "sha256": "b641d67728ca40dd025c1d879c718cca86440325ae1292056dcd24c442c17768",
-      "bytes": 480989
+      "sha256": "934debd81858e85d8c2d448558be785555c960be46363715f4aaf0a0cbb279e4",
+      "bytes": 381016
     },
     "docs/screens/edge.png": {
-      "sha256": "3672172ec6a1667d19e168394a9c19ceaaa55003f33849f1628f6d213a34ac54",
-      "bytes": 200294
+      "sha256": "b32d1794e7d3b5296d90af1ec5717f7e616434503ab4d7763b14abe202c28a1c",
+      "bytes": 139987
     },
     "docs/screens/mobile-board.png": {
-      "sha256": "16cda2a84c25696b07b4fa0df13c569c5bf9cc3d8215b6dd8910230b662235bb",
-      "bytes": 528151
+      "sha256": "bdcd9d7ddee6c445932bb078e1c9cffdfd7655e8252e61b7c520e3369c22a82a",
+      "bytes": 434730
     },
     "docs/screens/mobile-edge.png": {
-      "sha256": "6e72d0bc8e9f8bc9eea83bc16aa0065e7e38cd1f5cf6472ae615c4ebe32aef91",
-      "bytes": 198468
+      "sha256": "9ec2ed4e5421ffc77be1f3b5d2301c932206e89a189fcc8691cfdcea47b696d8",
+      "bytes": 137542
     },
     "docs/screens/pool.png": {
-      "sha256": "1a5c03002e7f56a32c9221179fd3f0d586958bf495d58012793aa90de2730287",
-      "bytes": 268012
+      "sha256": "f2782b9f4503c0e121349c58d392e4defce11b6c7b5f06b975647f35fa1ad319",
+      "bytes": 227512
     },
     "docs/screens/report.png": {
-      "sha256": "b0069e602f559155b7af92265f4696e3faf9c8578ca5224fcb87a543c5ba6d8d",
-      "bytes": 155444
+      "sha256": "6e544abd627a52c050cddf1fbc3285a049fa0a19a52f41e7ff454bae7829e13d",
+      "bytes": 127624
     },
     "docs/screens/tendencies-evidence.png": {
-      "sha256": "f975c7e1c2cd6a0a738958584728c0335585e2719692d1770f0bcabfc8673e0f",
-      "bytes": 325975
+      "sha256": "6dc3106c0831d7f562a6f9c02fb3aa99cd0807a2426c64707bfc3047de238678",
+      "bytes": 224516
     },
     "docs/screens/whatif-insufficient.png": {
-      "sha256": "5833643445b0188fba54d336b267f2c8c73070f884a4fc288fdceb1da54d662f",
-      "bytes": 155732
+      "sha256": "3a6cec0c5568a32c4d1008a40641a104de1f2a4825edb88da22527f425ca4950",
+      "bytes": 116045
     }
   }
 }

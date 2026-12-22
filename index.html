@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DraftForge — Fearless Draft Series Planner</title>
+    <noscript><style>.boot{display:none}</style></noscript>
   </head>
   <body>
     <div id="root">
-      <div class="boot" role="status" aria-live="polite" aria-label="Loading DraftForge">
+      <div id="boot" class="boot" role="status" aria-live="polite" aria-label="Loading DraftForge">
         <div class="boot-block boot-head"></div>
         <div class="boot-block boot-line"></div>
         <div class="boot-grid">
@@ -15,8 +16,25 @@
           <div class="boot-block boot-card"></div>
         </div>
         <span class="sr-only">Loading DraftForge...</span>
+        <div id="boot-fail" class="boot-fail" role="alert" hidden>
+          <p><strong>DraftForge could not load.</strong> Check your connection and reload the page.</p>
+          <button type="button" class="btn btn-primary" onclick="location.reload()">Reload</button>
+        </div>
       </div>
     </div>
+    <script>
+      // While the skeleton is still on screen, any failed script load or uncaught startup error replaces it with a message and a reload button.
+      window.addEventListener(
+        "error",
+        function () {
+          var boot = document.getElementById("boot");
+          if (!boot) return;
+          boot.classList.add("boot-failed");
+          document.getElementById("boot-fail").hidden = false;
+        },
+        true
+      );
+    </script>
     <noscript><p class="boot-noscript">DraftForge is a client-side app and needs JavaScript enabled.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
