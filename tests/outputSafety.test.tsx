@@ -29,19 +29,32 @@ describe("hostile imported text cannot become markup", () => {
 
   it("printable HTML report: team and champion names from an imported dataset are escaped", () => {
     const base = JSON.parse(datasetToDfV1Json(dataset, 6));
-    const names = new Set<string>();
+    const row = base.rows.find((r: { action: string }) => r.action === "pick");
+    const team = (row.side === "blue" ? row.blue_team : row.red_team) as string;
+    const champ = row.champion as string;
+    const EVIL_TEAM = `Team ${EVIL}`;
+    const EVIL_CHAMP = `Champ ${EVIL}`;
     for (const r of base.rows) {
-      names.add(r.blue_team);
-      names.add(r.red_team);
+      if (r.blue_team === team) r.blue_team = EVIL_TEAM;
+      if (r.red_team === team) r.red_team = EVIL_TEAM;
+      if (r.champion === champ) r.champion = EVIL_CHAMP;
     }
-    const [teamA] = [...names];
-    const evilDoc = JSON.stringify(base).split(JSON.stringify(teamA).slice(1, -1)).join(EVIL.replace(/\\/g, "\\\\").replace(/"/g, '\\"'));
-    const res = parseDfV1(evilDoc, { fearlessMode: "shared" });
+    for (const c of base.champions ?? []) if (c.name === champ) c.name = EVIL_CHAMP;
+    const res = parseDfV1(JSON.stringify(base), { fearlessMode: "shared" });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    const html = reportToHtml(buildReportModel(createInitialState(res.dataset), "2026-12-22 00:00 UTC"));
+    const evilTeamId = [...res.dataset.roster.teamsById.values()].find((t) => t.name === EVIL_TEAM)!.id;
+    const evilChampId = [...res.dataset.roster.championsById.values()].find((c) => c.name === EVIL_CHAMP)!.id;
+    const start = createInitialState(res.dataset);
+    // the hostile team is the rival (tendencies section) and the hostile champion is the what-if ban (its heading)
+    const state = { ...start, rivalTeamId: evilTeamId, ourTeamId: start.ourTeamId === evilTeamId ? start.rivalTeamId : start.ourTeamId, whatIfChampionId: evilChampId };
+    const html = reportToHtml(buildReportModel(state, "2026-12-22 00:00 UTC"));
     const parsed = new DOMParser().parseFromString(html, "text/html");
     expect(offenders(parsed.body)).toEqual([]);
+    // the hostile text reached the report and survives as plain text
+    const text = parsed.body.textContent ?? "";
+    expect(text.includes(EVIL_TEAM)).toBe(true);
+    expect(text.includes(EVIL_CHAMP)).toBe(true);
     expect(html).not.toContain("<script>alert(1)");
   });
 });
@@ -56,6 +69,10 @@ describe("CSV export is spreadsheet-safe and still round-trips", () => {
     expect(csvEscape("Team Alpha")).toBe("Team Alpha");
     expect(csvUnneutralize("'=SUM(A1)")).toBe("=SUM(A1)");
     expect(csvUnneutralize("'quoted")).toBe("'quoted");
+  });
+
+  it.each(["=Alpha", "'=Alpha", "''=Alpha", "'+1", "'", "''x", "'Tis", "plain", "-5", "@x", "\tTab", "O'Neil"])("encode/decode is lossless for %j", (value) => {
+    expect(csvUnneutralize(csvEscape(value).replace(/^"(.*)"$/s, "$1").replace(/""/g, '"'))).toBe(value);
   });
 
   it("a dataset with =-prefixed names exports no formula cell and imports back unchanged", () => {

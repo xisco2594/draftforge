@@ -50,7 +50,7 @@ const text = (field: string) =>
   z.string({ error: (iss) => (iss.input === undefined ? `${field} is required` : `${field} must be text`) }).trim().min(1, `${field} must not be empty`);
 const int = (field: string, min: number, max: number) =>
   z.preprocess(
-    (v) => (typeof v === "string" && /^[+-]?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : v), // decimal text only: no hex, exponent or "Infinity"
+    (v) => (typeof v === "string" && /^[+-]?\d+(?:\.0+)?$/.test(v.trim()) ? Number(v) : v), // integral decimal text only: no hex, exponent, "Infinity" or fractions
     z
       .number({ error: (iss) => (iss.input === undefined ? `${field} is required` : `${field} must be a whole number`) })
       .int(`${field} must be a whole number`)

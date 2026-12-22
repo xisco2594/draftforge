@@ -10,15 +10,25 @@ interface BoundaryState {
   readonly detail: string;
 }
 
-/** Anything can be thrown in JavaScript; keep only a short, safe text for the technical details. */
+const MAX_DETAIL = 500;
+
+/** Anything can be thrown in JavaScript (even an Error whose message getter throws): keep a short, safe text for the details. */
 function describeThrown(value: unknown): string {
-  if (value instanceof Error) return value.message || value.name;
-  if (typeof value === "string" && value !== "") return value;
+  try {
+    const text = value instanceof Error ? value.message || value.name : value;
+    if (typeof text === "string" && text !== "") return text.length > MAX_DETAIL ? `${text.slice(0, MAX_DETAIL)}...` : text;
+  } catch {
+    // fall through to the generic text
+  }
   return "Unknown error";
 }
 
+/** Reopen the app at its own origin and path, without query or hash (a broken ?demo= scenario cannot crash it again). */
 function reopenApp(): void {
-  window.location.assign(window.location.pathname);
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  window.location.assign(url.href);
 }
 
 /**
@@ -61,7 +71,7 @@ export class ErrorBoundary extends Component<Props, BoundaryState> {
             DraftForge could not display this view
           </h1>
           <p>
-            Your data is processed locally in this browser. Reloading discards anything you have not saved (use Save JSON on the Series Board first).
+            Your data is processed locally in this browser. Reloading will discard any unsaved changes.
           </p>
         </div>
         <p>

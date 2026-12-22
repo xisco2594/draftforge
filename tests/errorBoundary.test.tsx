@@ -64,6 +64,22 @@ describe("ErrorBoundary (error state)", () => {
     expect(document.querySelector("details pre")?.textContent).toBe(detail);
   });
 
+  it("survives an Error whose message getter throws and truncates huge messages", () => {
+    const nasty = new Error("x");
+    Object.defineProperty(nasty, "message", {
+      get() {
+        throw new Error("getter failure");
+      },
+    });
+    renderBroken(nasty);
+    expect(document.querySelector("details pre")?.textContent).toBe("Unknown error");
+    cleanup();
+    renderBroken(new Error("y".repeat(5000)));
+    const text = document.querySelector("details pre")?.textContent ?? "";
+    expect(text.length).toBeLessThan(600);
+    expect(text.endsWith("...")).toBe(true);
+  });
+
   it("runs the recovery action when the reload button is pressed", async () => {
     const onRecover = vi.fn();
     renderBroken(new Error("x"), onRecover);

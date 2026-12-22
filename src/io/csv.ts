@@ -61,12 +61,14 @@ export function parseCsv(text: string): CsvRow[] {
  * single quote (OWASP guidance); csvUnneutralize removes it again on import, so DF v1 CSV round-trips losslessly.
  */
 const FORMULA_START = /^[=+\-@\t\r]/;
+/** A leading apostrophe that would be mistaken for the neutralising one (followed by a formula starter or another apostrophe). */
+const AMBIGUOUS_APOSTROPHE = /^'[=+\-@\t\r']/;
 
 export function csvUnneutralize(value: string): string {
-  return value.startsWith("'") && FORMULA_START.test(value.slice(1)) ? value.slice(1) : value;
+  return AMBIGUOUS_APOSTROPHE.test(value) ? value.slice(1) : value;
 }
 
 export function csvEscape(value: string): string {
-  const safe = FORMULA_START.test(value) ? `'${value}` : value;
+  const safe = FORMULA_START.test(value) || AMBIGUOUS_APOSTROPHE.test(value) ? `'${value}` : value;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }

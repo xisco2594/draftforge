@@ -60,15 +60,17 @@ describe("DF v1 import contract (zod 4: the messages are part of the product)", 
     ["2", true],
     [2, true],
     [" 3 ", true],
+    ["2.0", true],
     ["0x10", false],
     ["1e0", false],
     ["Infinity", false],
     ["1.5", false],
+    ["1.00000000000000001", false],
     ["abc", false],
     ["", false],
     [0, false],
     [6, false],
-    [Number.NaN, false],
+    [null, false],
   ])("game_no=%j is %s", (value, ok) => {
     const d = base();
     // keep the cross-row rules satisfied: only check the field-level verdict

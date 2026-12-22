@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DraftForge — Fearless Draft Series Planner</title>
-    <noscript><style>.boot{display:none}</style></noscript>
+    <noscript><style>.boot{display:none!important}</style></noscript>
   </head>
   <body>
     <div id="root">
@@ -26,9 +26,14 @@
       // While the skeleton is still on screen, any failed script load or uncaught startup error replaces it with a message and a reload button.
       window.addEventListener(
         "error",
-        function () {
+        function (e) {
+          var t = e.target;
+          if (t && t !== window && t.tagName !== "SCRIPT") return; // an unrelated resource failed: not fatal
           var boot = document.getElementById("boot");
           if (!boot) return;
+          boot.removeAttribute("role");
+          boot.removeAttribute("aria-live");
+          boot.removeAttribute("aria-label");
           boot.classList.add("boot-failed");
           document.getElementById("boot-fail").hidden = false;
         },
