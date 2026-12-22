@@ -33,7 +33,7 @@ storyboard.frames.forEach((f, i) => {
   writeFileSync(txt, f.caption);
   inputs.push("-loop", "1", "-t", String(f.seconds), "-framerate", "25", "-i", png);
   const esc = (p) => p.replace(/\\/g, "/").replace(/:/g, "\\:");
-  filters.push(`[${i}:v]scale=1920:1080,format=yuv420p,drawtext=fontfile='${esc(font)}':textfile='${esc(txt)}':fontcolor=white:fontsize=38:box=1:boxcolor=black@0.72:boxborderw=20:x=(w-text_w)/2:y=h-120[v${i}]`);
+  filters.push(`[${i}:v]scale=1920:1080,format=yuv420p,drawtext=expansion=none:fontfile='${esc(font)}':textfile='${esc(txt)}':fontcolor=white:fontsize=38:box=1:boxcolor=black@0.72:boxborderw=20:x=(w-text_w)/2:y=h-120[v${i}]`);
 });
 const concat = storyboard.frames.map((_, i) => `[v${i}]`).join("") + `concat=n=${storyboard.frames.length}:v=1:a=0,format=yuv420p[v]`;
 mkdirSync(resolve(out, ".."), { recursive: true });

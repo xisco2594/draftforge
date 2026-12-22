@@ -19,14 +19,14 @@ export function parseCsv(text: string): CsvRow[] {
   };
   const endRow = () => {
     endCell();
-    if (!(cells.length === 1 && cells[0]!.trim() === "")) {
+    if (!(cells.length === 1 && (cells[0] ?? "").trim() === "")) {
       rows.push({ line: rowStartLine, cells });
     }
     cells = [];
   };
 
   for (let i = 0; i < src.length; i++) {
-    const ch = src[i]!;
+    const ch = src.charAt(i);
     if (inQuotes) {
       if (ch === '"') {
         if (src[i + 1] === '"') {

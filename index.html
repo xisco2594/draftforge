@@ -26,7 +26,7 @@
       // While the skeleton is still on screen, any failed script load or uncaught startup error replaces it with a message and a reload button.
       window.addEventListener(
         "error",
-        function (e) {
+        (e) => {
           var t = e.target;
           if (t && t !== window && t.tagName !== "SCRIPT") return; // an unrelated resource failed: not fatal
           var boot = document.getElementById("boot");

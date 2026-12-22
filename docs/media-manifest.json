@@ -2,8 +2,8 @@
   "note": "Reviewed media: every file below was captured from the built app on the 100% synthetic pack (fictional champions and teams, generated glyphs). Regenerate with scripts/media-manifest.mjs --write only after reviewing the new media.",
   "files": {
     "docs/demo/draftforge-demo.mp4": {
-      "sha256": "1ea81133c06392ddb55228fd0c65d04f539e0e834a497a3b439a929c88785c57",
-      "bytes": 1490474
+      "sha256": "c1237d0bee9d49ce187631eff62989d1b8433303abc3a65faf38aa69ee5cf8f4",
+      "bytes": 1426432
     },
     "docs/demo/storyboard.json": {
       "sha256": "e37aed725a80197541b39bbd87920f7ac50b551d0c7655eed1d2a4fb26874cc1",

@@ -13,11 +13,7 @@ export function EdgeView() {
   const picks = game.actions.filter((a) => a.action === "pick").length;
   return (
     <div className="stack">
-      <Card title="Draft Edge" actions={
-        <>
-          <Badge tone="grey">Not calibrated</Badge>
-        </>
-      }>
+      <Card title="Draft Edge" actions={<Badge tone="grey">Not calibrated</Badge>}>
         <p className="model-label" data-testid="synthetic-label">
           {SYNTHETIC_MODEL_LABEL}
         </p>

@@ -83,7 +83,7 @@ function useOverflows<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => setOverflows(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+    const measure = () => setOverflows(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
@@ -101,7 +101,6 @@ function useOverflows<T extends HTMLElement>() {
 export function TableScroll({ label, children }: { label: string; children: ReactNode }) {
   const [ref, scrolls] = useOverflows<HTMLElement>();
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard focusable (axe scrollable-region-focusable, WCAG 2.1.1).
     <section ref={ref} className="table-scroll" aria-label={label} tabIndex={scrolls ? 0 : undefined}>
       {children}
     </section>
@@ -112,7 +111,6 @@ export function TableScroll({ label, children }: { label: string; children: Reac
 export function PreviewPre({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
   const [ref, scrolls] = useOverflows<HTMLPreElement>();
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable preview must be keyboard focusable (WCAG 2.1.1).
     // biome-ignore lint/a11y/useSemanticElements: a scrollable <pre> needs a named region role; there is no semantic element for it.
     <pre ref={ref} className="preview" data-testid={testId} tabIndex={scrolls ? 0 : undefined} role="region" aria-label={label}>
       {children}

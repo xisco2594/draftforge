@@ -115,7 +115,7 @@ export async function openPage(chrome, url, { width = 1440, height = 900, mobile
       const { ok, fail } = pending.get(msg.id);
       pending.delete(msg.id);
       msg.error ? fail(new Error(JSON.stringify(msg.error))) : ok(msg.result);
-    } else if (msg.method) listeners.forEach((l) => l(msg));
+    } else if (msg.method) listeners.forEach((l) => { l(msg); });
   };
   const send = (method, params = {}, sessionId) =>
     new Promise((ok, fail) => {

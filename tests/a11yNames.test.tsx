@@ -61,6 +61,22 @@ describe("evidence drawer focus", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(opener);
   });
+  it("restores focus to the latest opener after switching evidence while the drawer stays mounted", async () => {
+    const user = userEvent.setup();
+    render(<App route="tendencies" />);
+    const buttons = screen.getAllByRole("button", { name: /^\d+ series: / });
+    const first = buttons[0]!;
+    const second = buttons[1]!;
+    await user.click(first);
+    expect(document.activeElement).toBe(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+
+    await user.click(second);
+    expect(document.activeElement).toBe(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(second);
+  });
 });
 
 describe("scroll regions join the tab order only when they really scroll", () => {
@@ -96,5 +112,15 @@ describe("scroll regions join the tab order only when they really scroll", () =>
       </TableScroll>
     );
     expect(screen.getByRole("region", { name: "Small table" }).hasAttribute("tabindex")).toBe(false);
+  });
+  it("detects an exact one-pixel overflow as scrollable", () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(301);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
+    render(
+      <TableScroll label="One-pixel table">
+        <p>tight</p>
+      </TableScroll>
+    );
+    expect(screen.getByRole("region", { name: "One-pixel table" }).getAttribute("tabindex")).toBe("0");
   });
 });

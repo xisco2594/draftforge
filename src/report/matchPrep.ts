@@ -57,8 +57,8 @@ export function buildReportModel(state: AppState, generatedOn: string): ReportMo
         teamName(ds, g.blueTeamId),
         teamName(ds, g.redTeamId),
         g.winnerSide ? (g.winnerSide === "blue" ? "Blue" : "Red") : "-",
-        g.actions.filter((a) => a.action === "ban").map((a) => `${a.side[0]!.toUpperCase()}:${championName(ds, a.championId)}`).join(", ") || "-",
-        g.actions.filter((a) => a.action === "pick").map((a) => `${a.side[0]!.toUpperCase()}:${championName(ds, a.championId)}`).join(", ") || "-",
+        g.actions.filter((a) => a.action === "ban").map((a) => `${a.side.charAt(0).toUpperCase()}:${championName(ds, a.championId)}`).join(", ") || "-",
+        g.actions.filter((a) => a.action === "pick").map((a) => `${a.side.charAt(0).toUpperCase()}:${championName(ds, a.championId)}`).join(", ") || "-",
       ]),
     },
   });

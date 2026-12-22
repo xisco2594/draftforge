@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { championName, teamName } from "../../app/dataset.ts";
 import { evidenceSeries, rivalTendencies } from "../../app/selectors.ts";
 import type { AppState } from "../../app/state.ts";
@@ -26,20 +26,21 @@ function gameLine(state: AppState, s: HistoricalSeries, teamId: string): string[
     });
 }
 
-function EvidenceDrawer({ evidence, onClose }: { evidence: Evidence; onClose: () => void }) {
+function EvidenceDrawer({ evidence, openerRef, onClose }: { evidence: Evidence; openerRef: RefObject<HTMLElement | null>; onClose: () => void }) {
   const { state } = useStore();
   const list = useMemo(() => evidenceSeries(state, evidence.ids), [state, evidence]);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-  // The drawer opens on an explicit click: remember the opener, move focus to Close, and give focus back when the drawer closes.
+  // Move focus to Close whenever the drawer opens or switches evidence.
   useEffect(() => {
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeRef.current?.focus();
+    if (evidence) closeRef.current?.focus();
+  }, [evidence]);
+  // Give focus back to the latest active opener when the drawer closes.
+  useEffect(() => {
     return () => {
       const opener = openerRef.current;
       if (opener?.isConnected && !(opener as HTMLButtonElement).disabled) opener.focus();
     };
-  }, []);
+  }, [openerRef]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -87,7 +88,7 @@ function RateTable({
   title: string;
   rows: readonly RankedTendency[];
   label: (key: string) => string;
-  onEvidence: (e: Evidence) => void;
+  onEvidence: (e: Evidence, trigger: HTMLElement) => void;
   glyph?: (key: string) => React.ReactNode;
 }) {
   return (
@@ -125,7 +126,7 @@ function RateTable({
                       type="button"
                       className="btn btn-small"
                       aria-label={`${r.evidenceSeriesIds.length} series: ${label(r.key)}`}
-                      onClick={() => onEvidence({ title: `${title}: ${label(r.key)}`, ids: r.evidenceSeriesIds })}
+                      onClick={(e) => onEvidence({ title: `${title}: ${label(r.key)}`, ids: r.evidenceSeriesIds }, e.currentTarget)}
                     >
                       {r.evidenceSeriesIds.length} series
                     </button>
@@ -186,6 +187,11 @@ export function TendencyView() {
   const f = state.filters;
   const report = useMemo(() => rivalTendencies(state), [state]);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
+  const evidenceOpenerRef = useRef<HTMLElement | null>(null);
+  const openEvidence = (next: Evidence, trigger: HTMLElement) => {
+    evidenceOpenerRef.current = trigger;
+    setEvidence(next);
+  };
   const roleOf = (id: string): Role | undefined => ds.roster.championsById.get(id)?.primaryRole;
   const picks = report.championPicks.filter((p) => f.role === "all" || roleOf(p.key) === f.role).slice(0, 12);
   const champLabel = (id: string) => championName(ds, id);
@@ -253,21 +259,21 @@ export function TendencyView() {
         title="Champion picks"
         rows={picks}
         label={champLabel}
-        onEvidence={setEvidence}
+        onEvidence={openEvidence}
         glyph={(id) => {
           const c = ds.roster.championsById.get(id);
           return c ? <Glyph champion={c} size={22} /> : null;
         }}
       />
       <div className="two-col">
-        <RateTable title="First-round bans made" rows={report.firstRoundBansMade.filter((b) => f.role === "all" || roleOf(b.key) === f.role).slice(0, 8)} label={champLabel} onEvidence={setEvidence} />
-        <RateTable title="Archetype of picks (share of games)" rows={report.archetypePicks.slice(0, 7)} label={(k) => k} onEvidence={setEvidence} />
+        <RateTable title="First-round bans made" rows={report.firstRoundBansMade.filter((b) => f.role === "all" || roleOf(b.key) === f.role).slice(0, 8)} label={champLabel} onEvidence={openEvidence} />
+        <RateTable title="Archetype of picks (share of games)" rows={report.archetypePicks.slice(0, 7)} label={(k) => k} onEvidence={openEvidence} />
       </div>
       <div className="two-col">
         <ShiftTable title="Archetype shift: Game 1 vs Game 3+" rows={report.archetypeShiftG1VsLate.slice(0, 7)} label={(k) => k} />
         <ShiftTable title="Champion shift: Game 1 vs Game 3+" rows={shiftChamps} label={champLabel} />
       </div>
-      {evidence && <EvidenceDrawer evidence={evidence} onClose={() => setEvidence(null)} />}
+      {evidence && <EvidenceDrawer evidence={evidence} openerRef={evidenceOpenerRef} onClose={() => setEvidence(null)} />}
     </div>
   );
 }
