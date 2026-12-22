@@ -9,11 +9,11 @@ import { hashStringToUint32 } from "./prng.ts";
 export const ROLE_COLORS: Readonly<
   Record<Role, { readonly primary: string; readonly accent: string; readonly label: string }>
 > = {
-  top: { primary: "#2b2f36", accent: "#f59e0b", label: "Top" },
-  jungle: { primary: "#111c2b", accent: "#22d3ee", label: "Jungle" },
-  mid: { primary: "#3a3f47", accent: "#fbbf24", label: "Mid" },
-  bot: { primary: "#0b1220", accent: "#67e8f9", label: "Bot" },
-  support: { primary: "#1f2937", accent: "#fcd34d", label: "Support" },
+  top: { primary: "#172133", accent: "#60a5fa", label: "Top" },
+  jungle: { primary: "#11241e", accent: "#34d399", label: "Jungle" },
+  mid: { primary: "#231930", accent: "#c084fc", label: "Mid" },
+  bot: { primary: "#2b1620", accent: "#fb7185", label: "Bot" },
+  support: { primary: "#122230", accent: "#38bdf8", label: "Support" },
 };
 
 const HEX_POINTS: ReadonlyArray<readonly [number, number]> = [
