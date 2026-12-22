@@ -442,3 +442,15 @@ html,body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45
   .board-pane .card-actions .btn-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
   .board-pane .card-actions .btn{padding:4px 4px;font-size:.75rem;min-height:32px;white-space:nowrap}
 }
+
+/* ===== WORKFLOW v1.1 Pass 4 (Mobile 5-slot zero-overlap + compact Next Action) ===== */
+.board-workspace .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
+.board-workspace .slot{width:100%!important;min-width:0!important;max-width:100%;min-height:50px;padding:4px 2px;box-sizing:border-box}
+.board-workspace .slot-empty{width:24px;height:24px}
+@media(max-width:760px){
+  .topbar nav{mask-image:linear-gradient(90deg,#000 93%,transparent)}
+  .next-action-bar{flex-wrap:nowrap;padding:6px 10px;gap:6px}
+  .next-action-info{font-size:.78rem;gap:5px;min-width:0}
+  .next-action-controls{flex:none}
+  .next-progress{font-size:.74rem;white-space:nowrap}
+}
