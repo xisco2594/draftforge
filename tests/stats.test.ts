@@ -62,6 +62,34 @@ describe("Wilson 95% CI and small-sample warnings", () => {
     const w100 = wilsonInterval(50, 100);
     expect(w100.upper - w100.lower).toBeLessThan(w10.upper - w10.lower);
   });
+
+  it("uses a custom Beta prior when the sample is empty", () => {
+    const empty = wilsonInterval(0, 0, { betaAlpha: 2, betaBeta: 5 });
+    expect(empty.total).toBe(0);
+    expect(empty.betaSmoothed).toBeCloseTo(2 / 7, 10);
+    expect(empty.insufficientSample).toBe(true);
+  });
+
+  it("treats a negative total as an empty sample", () => {
+    const negative = wilsonInterval(4, -3);
+    expect(negative.successes).toBe(0);
+    expect(negative.total).toBe(0);
+    expect(negative.proportion).toBe(0);
+    expect(negative.lower).toBe(0);
+    expect(negative.upper).toBe(0);
+    expect(negative.betaSmoothed).toBe(0.5);
+    expect(negative.insufficientSample).toBe(true);
+  });
+
+  it("clamps the Wilson interval endpoints for 0/1 and 1/1", () => {
+    const zeroOfOne = wilsonInterval(0, 1);
+    expect(zeroOfOne.lower).toBe(0);
+    expect(zeroOfOne.upper).toBeCloseTo(0.7935, 3);
+
+    const oneOfOne = wilsonInterval(1, 1);
+    expect(oneOfOne.lower).toBeCloseTo(0.2065, 3);
+    expect(oneOfOne.upper).toBe(1);
+  });
 });
 
 describe("Planted signal recovery via computeOpponentTendencies", () => {
