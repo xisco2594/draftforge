@@ -173,8 +173,8 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
       const filledCount = action === "ban" ? bans.length : picks.length;
       const isNext = Boolean(isCurrent && !champ && nextSlot && nextSlot.side === side && nextSlot.action === action && filledCount === slotIndex);
       return (
-        <li key={key} className={["slot", champ ? "filled" : "", isNext ? "next" : ""].filter(Boolean).join(" ")} title={champ ? champ.name : "empty"}>
-          {champ ? <Glyph champion={champ} size={30} decorative /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
+        <li key={key} className={["slot", action === "ban" ? "slot-ban" : "slot-pick", champ ? "filled" : "", isNext ? "next" : ""].filter(Boolean).join(" ")} title={champ ? champ.name : "empty"}>
+          {champ ? <Glyph champion={champ} size={30} decorative className="slot-portrait" /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
           {champ && <span className="slot-name">{champ.name}</span>}
           {extra && champ && <span className="slot-role">{extra}</span>}
         </li>
@@ -314,7 +314,7 @@ function ChampionPicker() {
           </button>
         </div>
       ) : (
-        <ul className="champ-grid">
+        <ul className="champ-grid champion-list">
           {shown.map((v) => {
             const disabled = v.status.kind !== "available";
             const cls = ["champ", `role-${v.champion.primaryRole}`, v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].filter(Boolean).join(" ");
@@ -435,7 +435,7 @@ export function BoardView() {
     <div className="board-workspace">
       <SeriesSetup key={seriesSetupKey(state)} />
       <div className="board-split">
-        <div className="board-pane">
+        <div className="board-pane board">
           <Card
             title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}
             actions={

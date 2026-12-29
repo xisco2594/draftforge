@@ -9,15 +9,17 @@ export function Glyph({
   champion,
   size = 36,
   decorative = false,
+  className,
 }: {
   champion: Pick<Champion, "id" | "name" | "primaryRole">;
   size?: number;
   /** Hide from assistive tech when the champion name is already rendered next to the glyph (avoids announcing it twice). */
   decorative?: boolean;
+  className?: string;
 }) {
   const svg = useMemo(() => renderChampionGlyphSvg(champion, size), [champion, size]);
   // biome-ignore lint/security/noDangerouslySetInnerHtml: the SVG is generated in code by renderChampionGlyphSvg and every user-supplied string (champion name) goes through escapeXml in src/synth/glyph.ts.
-  return <span className="glyph" style={{ width: size, height: size }} {...(decorative ? { "aria-hidden": true } : {})} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <span className={className ? `glyph ${className}` : "glyph"} style={{ width: size, height: size }} {...(decorative ? { "aria-hidden": true } : {})} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export function Bar({
