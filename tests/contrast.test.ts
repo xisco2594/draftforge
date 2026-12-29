@@ -86,4 +86,17 @@ describe("Hextech token contrast (WCAG 2.2)", () => {
     }
     expect(contrast(v("red-side-soft"), v("lol-bg"))).toBeGreaterThanOrEqual(7);
   });
+
+  it("control borders reach 3:1 against the surfaces they sit on", () => {
+    for (const bg of ["lol-bg", "lol-panel", "lol-raised", "lol-bg-2"]) {
+      expect(contrast(v("lol-gold-400"), v(bg)), `gold-400 on ${bg}`).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(v("lol-gold-400"), "#07101f"), "gold-400 on input fill").toBeGreaterThanOrEqual(3);
+    expect(contrast(v("lol-gold-500"), v("lol-panel")), "gold-500 on panel").toBeLessThan(3);
+    expect(contrast(v("lol-gold-500"), v("lol-raised")), "gold-500 on raised").toBeLessThan(3);
+    expect(contrast(v("lol-cyan"), v("lol-bg")), "focus cyan on canvas").toBeGreaterThanOrEqual(3);
+    expect(contrast("#111111", "#ffffff"), "print text on white").toBeGreaterThanOrEqual(7);
+    expect(css).toMatch(/input,select,textarea,\.champ,\.tab,\.role-pill\{\s*border-color:var\(--lol-gold-400\);/);
+    expect(css).toMatch(/\.btn-primary:focus-visible\{[^}]*clip-path:none;[^}]*outline:3px solid var\(--lol-cyan\);/);
+  });
 });

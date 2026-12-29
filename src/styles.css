@@ -829,3 +829,38 @@ label{color:var(--lol-muted);font-family:var(--font-ui)}
   body::before{display:none}
   .card,.setup-drawer{background:#fff;box-shadow:none;clip-path:none}
 }
+
+/* Review fixes: focus ring, print contrast, control borders, mobile targets, filled slots. */
+.btn:not(.btn-primary):not(.btn-blue):not(.btn-red),
+input,select,textarea,.champ,.tab,.role-pill{
+  border-color:var(--lol-gold-400);
+}
+.btn-primary:focus-visible{
+  clip-path:none;
+  outline:3px solid var(--lol-cyan);
+  outline-offset:3px;
+}
+.board-pane .game-card:not(.current) .slot.filled,
+.game-card:not(.current) .slot.filled{
+  border-color:var(--lol-gold-200);
+  background:var(--lol-raised);
+  background-image:none;
+}
+@media(max-width:768px){
+  .brand-mark{flex:none;width:20px;height:20px;min-width:20px}
+  .btn-primary{min-height:44px}
+}
+@media print{
+  html,body{background:#fff!important;color:#111!important}
+  body::before{display:none!important}
+  body *{
+    color:#111!important;
+    background:#fff!important;
+    background-image:none!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+  }
+  .card,.setup-drawer,.game-card,.order-phase,.slot,.champ,.preview,.report-preview,.data th,.data td,input,select,textarea{
+    border-color:#666!important;
+  }
+}
