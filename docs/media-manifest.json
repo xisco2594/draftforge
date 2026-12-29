@@ -40,6 +40,62 @@
     "docs/screens/whatif-insufficient.png": {
       "sha256": "d8766d533fbdc90456888efb4212df57c443be5f0b134b4aac2c5d82b6e77a59",
       "bytes": 99924
+    },
+    "docs/screenshots/after/01-series-board.png": {
+      "sha256": "9a5ac7b273bd9bed159c24cf67804395c4055ac63b1b369a9a4a7c3b59841c72",
+      "bytes": 260071
+    },
+    "docs/screenshots/after/02-ban-pick.png": {
+      "sha256": "81ed5d17e2b0ff3f642516c7064586d85c55bb3beaeea282e39d4f6fe0120d04",
+      "bytes": 267909
+    },
+    "docs/screenshots/after/03-fearless-locks.png": {
+      "sha256": "2388f3477d6ae33b17560a97566eb179f2908d97139d3d0ababdcddd39d3c93a",
+      "bytes": 324334
+    },
+    "docs/screenshots/after/04-trends-evidence.png": {
+      "sha256": "c47fad15c4d98c45076f1af960e61cb05ad35d063932b6617ae57cd7f7d3733c",
+      "bytes": 163586
+    },
+    "docs/screenshots/after/05-whatif.png": {
+      "sha256": "8960c57c2b3b9d0d8c1dc08ecff1fe37b56d51b46fe8a4649ab7781edcbac9c1",
+      "bytes": 193113
+    },
+    "docs/screenshots/after/06-match-prep-report.png": {
+      "sha256": "c77dbbba09d398ba804d50f233de186c5f10fbc9772184d1418e89912beadd92",
+      "bytes": 215012
+    },
+    "docs/screenshots/after/07-empty-error.png": {
+      "sha256": "16ea67009eef64e2ddb5e8bacec2f2100d20b33f7d6f4e5ab3aa8b3a8d992b8b",
+      "bytes": 163119
+    },
+    "docs/screenshots/before/01-series-board.png": {
+      "sha256": "bf16a94137da2be1aee9f5762570bde66b20fd16089623b9c82bc4c4433ac341",
+      "bytes": 224765
+    },
+    "docs/screenshots/before/02-ban-pick.png": {
+      "sha256": "e03b0b62fc212169a1ee2344757e014222b4f3b033565f028b3b6aad5065074d",
+      "bytes": 238448
+    },
+    "docs/screenshots/before/03-fearless-locks.png": {
+      "sha256": "615327d75f77cfbdef0c08e7c6b274c3a76dfe4cea5bbce8886283fa3f485251",
+      "bytes": 306363
+    },
+    "docs/screenshots/before/04-trends-evidence.png": {
+      "sha256": "552268b62f609c60fee5ba77fe108cd5f190a64348858c5fea074342d98c4fbc",
+      "bytes": 336827
+    },
+    "docs/screenshots/before/05-whatif.png": {
+      "sha256": "878d5f648e6b34e8fe8b59ab847e33f1dd65eb9d09c32db6d33c8275ed39c1db",
+      "bytes": 187269
+    },
+    "docs/screenshots/before/06-match-prep-report.png": {
+      "sha256": "432beb3723b825b0b7ba2f1a47332e2255ef951fd987f2eb95963d327b854801",
+      "bytes": 187362
+    },
+    "docs/screenshots/before/07-empty-error.png": {
+      "sha256": "ec65da85dfce5d5e0953c5d86d19cf1a6f98d07ab382a79bd4ab6e3c7e2d9d13",
+      "bytes": 155347
     }
   }
 }

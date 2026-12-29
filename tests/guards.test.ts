@@ -43,6 +43,19 @@ describe("scripts/ip-scan.mjs", () => {
     expect(res.code).toBe(0);
   });
 
+  it("allows a pinned screenshot under docs/screenshots and fails when it is unpinned", () => {
+    const pinned = {
+      "docs/screenshots/after/board.png": "png-bytes",
+      "docs/media-manifest.json": JSON.stringify({
+        files: { "docs/screenshots/after/board.png": { sha256: createHash("sha256").update("png-bytes").digest("hex"), bytes: 9 } },
+      }),
+    };
+    expect(run("ip-scan.mjs", makeProject(pinned)).code).toBe(0);
+    const unpinned = run("ip-scan.mjs", makeProject({ "docs/screenshots/after/board.png": "png-bytes", "docs/media-manifest.json": JSON.stringify({ files: {} }) }));
+    expect(unpinned.code).toBe(1);
+    expect(unpinned.out).toContain("docs/screenshots/after/board.png: media file not pinned");
+  });
+
   it("fails on raster images outside docs/screens", () => {
     for (const name of ["a.png", "a.jpg", "a.jpeg", "a.webp", "a.gif", "favicon.ico"]) {
       const root = makeProject({ [`public/${name}`]: "x" });
@@ -282,7 +295,7 @@ describe("ip-scan: media manifest (reviewed media pinned by hash)", () => {
     });
 
   it("passes when every screenshot and video is pinned and unchanged", () => {
-    const media = { "docs/screens/a.png": "png-bytes", "docs/demo/d.mp4": "mp4-bytes" };
+    const media = { "docs/screens/a.png": "png-bytes", "docs/screenshots/after/b.png": "png-bytes", "docs/demo/d.mp4": "mp4-bytes" };
     expect(run("ip-scan.mjs", makeProject({ ...media, "docs/media-manifest.json": manifest(media) })).code).toBe(0);
   });
 

@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { buildReportModel, reportToHtml, reportToJson, reportToMarkdown, type ReportModel } from "../../report/matchPrep.ts";
 import { downloadText, openHtmlInNewTab } from "../download.ts";
-import { Card, PreviewPre, TableScroll } from "../kit.tsx";
+import { Card, PreviewPre, ScrollRegion, TableScroll } from "../kit.tsx";
 import { useStore } from "../store.tsx";
 
 type Tab = "preview" | "md" | "html" | "json";
 
 function ReportPreview({ model }: { model: ReportModel }) {
   return (
-    <article className="report-preview" data-testid="report-preview">
+    <ScrollRegion label="Report preview" className="report-preview" testId="report-preview">
       <h3 className="report-preview-title">{model.title}</h3>
       <ul className="report-meta">
         {model.meta.map(([k, v]) => (
@@ -20,8 +20,8 @@ function ReportPreview({ model }: { model: ReportModel }) {
       {model.sections.map((section) => (
         <section key={section.heading} className="report-section">
           <h3>{section.heading}</h3>
-          {(section.paragraphs ?? []).map((p) => (
-            <p key={p}>{p}</p>
+          {(section.paragraphs ?? []).map((p, i) => (
+            <p key={`${section.heading}-p-${i}`}>{p}</p>
           ))}
           {section.table && (
             <TableScroll label={section.heading}>
@@ -47,15 +47,15 @@ function ReportPreview({ model }: { model: ReportModel }) {
           )}
           {(section.bullets ?? []).length > 0 && (
             <ul>
-              {(section.bullets ?? []).map((b) => (
-                <li key={b}>{b}</li>
+              {(section.bullets ?? []).map((b, i) => (
+                <li key={`${section.heading}-b-${i}`}>{b}</li>
               ))}
             </ul>
           )}
         </section>
       ))}
       <p className="muted small">{model.legal}</p>
-    </article>
+    </ScrollRegion>
   );
 }
 

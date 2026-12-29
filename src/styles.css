@@ -384,7 +384,7 @@ html,body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45
 .next-action-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .next-action-controls .btn-small{min-height:32px;padding:4px 10px}
 
-@media(min-width:1080px){
+@media(min-width:1080px) and (min-height:800px){
   .board-workspace{height:calc(100vh - 134px);min-height:580px;overflow:hidden}
   .setup-drawer{flex:none}
   .board-split{flex:1;min-height:0;grid-template-columns:minmax(0,1.22fr) minmax(0,0.95fr);align-items:stretch}
@@ -467,13 +467,15 @@ html,body{font-size:15px;line-height:1.45}
 .prep-n{display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;height:1.4em;border-radius:50%;background:var(--elevated);color:var(--text);font-family:var(--mono);font-size:.72rem}
 .prep-step.active .prep-n{background:#111;color:var(--accent)}
 .prep-now{font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.grid-form label:nth-of-type(2){grid-column:span 2}
+@media(min-width:720px){
+  .grid-form label:nth-of-type(2){grid-column:span 2}
+}
 .empty-state{padding:16px;border:1px dashed var(--border);border-radius:10px;background:var(--bg)}
 .empty-state strong{display:block;margin-bottom:6px;color:var(--text)}
 .empty-state p{margin:0 0 10px;color:var(--muted)}
 .empty-state-error p{margin:8px 0 0}
 .app:has(main[data-route="board"]) .context{display:flex}
-@media(min-width:1080px){
+@media(min-width:1080px) and (min-height:800px){
   .app:has(main[data-route="board"]){height:100vh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:8px}
   .app:has(main[data-route="board"]) .main{flex:1;min-height:0;display:flex;flex-direction:column}
   .app:has(main[data-route="board"]) .legal-footer{flex:none;margin-top:8px;padding:6px 0 0;font-size:12px;line-height:1.35}
@@ -493,6 +495,9 @@ html,body{font-size:15px;line-height:1.45}
 .brand-copy{min-width:0}
 .brand h1{font-size:22px;font-weight:700;line-height:1.15;margin:0}
 .brand-tagline,.brand p{margin:4px 0 0;max-width:none;font-size:14px;line-height:1.3;color:var(--muted);white-space:nowrap}
+@media(max-width:1599px){
+  .brand-tagline,.brand p{white-space:normal}
+}
 .topbar nav{justify-self:end}
 .nav{gap:6px}
 .nav-link{min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border-width:1px}
@@ -506,6 +511,8 @@ html,body{font-size:15px;line-height:1.45}
 .card-head{margin-bottom:12px;padding-bottom:10px}
 .card-head h2,.board-workspace .card-head h2{font-size:18px;font-weight:700;line-height:1.25}
 .card h3,.report-section h3{font-size:16px;font-weight:700;margin:16px 0 8px}
+.card .report-preview-title{font-size:20px;margin:0 0 10px}
+.board-workspace .game-card h3{margin-top:0}
 .phase-label,.board-workspace .phase-label{font-size:13px;letter-spacing:.08em}
 .slot-label,.board-workspace .slot-label{font-size:12px;letter-spacing:.06em}
 .setup-title{font-size:15px}
@@ -546,7 +553,7 @@ html,body{font-size:15px;line-height:1.45}
 .board-workspace .order-action{display:none}
 .board-workspace .game-card.current{padding:6px 8px}
 .board-workspace .game-card.current h3{margin-bottom:4px}
-.board-workspace .game-card.current .slot{min-height:36px}
+.board-workspace .game-card.current .slot{min-height:34px}
 .board-workspace .game-card.current .slot-role{display:none}
 .board-workspace .games{gap:6px}
 .board-workspace .game-card{padding:8px 10px}
@@ -559,13 +566,20 @@ html,body{font-size:15px;line-height:1.45}
 .board-workspace .alert{margin:6px 0;padding:6px 10px}
 .board-pane .game-card:not(.current){padding:6px 8px}
 .board-pane .game-card:not(.current) h3{margin-bottom:4px;font-size:15px}
-.board-pane .game-card:not(.current) .slot{min-height:34px;padding:1px}
+.board-pane .game-card:not(.current) .slot{min-height:30px;padding:1px}
 .board-pane .game-card:not(.current) .glyph{width:18px!important;height:18px!important}
 .board-pane .game-card:not(.current) .slot-name{font-size:11px}
-.board-pane .game-card:not(.current) .slot-role,.board-pane .game-card:not(.current) .slot-label{display:none}
+.board-pane .game-card:not(.current) .slot-role{display:none}
+.board-pane .game-card:not(.current) .slot-label{font-size:11px;margin-top:2px}
 .board-pane .game-card:not(.current) .slot-empty{width:14px;height:14px}
 .board-pane .fearless-footnote{display:none}
 .app:has(main[data-route="board"]) .legal-footer{margin-top:4px;padding:4px 0 0;font-size:11px;line-height:1.3}
 .app:has(main[data-route="board"]) .legal-footer p{margin:0 0 1px}
 .report-preview{max-height:min(640px,62vh)}
 .tendency-panel .filters,.whatif-panel .filters{margin-bottom:8px}
+.prep-step{display:inline-flex}
+@media print{
+  .topbar,.context,.prep-path,.notice,.btn,.tabs,.skip{display:none!important}
+  .app:has(main[data-route="board"]) .context{display:none!important}
+  .app:has(main[data-route="board"]){height:auto;overflow:visible;display:block}
+}

@@ -15,7 +15,7 @@ import { WhatIfView } from "./ui/views/WhatIfView.tsx";
 const PREP_STEPS = [
   { n: 1, href: "#/board", label: "Create a series" },
   { n: 2, href: "#/board", label: "Ban & pick" },
-  { n: 3, href: "#/board", label: "Undo" },
+  { n: 3, href: null, label: "Undo" },
   { n: 4, href: "#/board", label: "Finish Game 1 and record the winner" },
   { n: 5, href: "#/board", label: "Fearless locks - Game 2" },
   { n: 6, href: "#/tendencies", label: "Trends & evidence" },
@@ -23,18 +23,20 @@ const PREP_STEPS = [
   { n: 8, href: "#/report", label: "Export report" },
 ] as const;
 
-function currentPrepStep(route: RouteId, state: AppState): number {
+/** Which prep-path step is current. Finished series are handled first; later games depend on Fearless mode. */
+export function currentPrepStep(route: RouteId, state: AppState): number {
   if (route === "tendencies") return 6;
   if (route === "whatif") return 7;
   if (route === "report") return 8;
   if (route !== "board") return 0;
+  const score = getSeriesScore(state.series);
+  if (score.finished) return 8;
   const game = state.series.games[state.series.currentGameIndex];
   const next = getNextSlot(state.series);
-  const score = getSeriesScore(state.series);
-  if (state.series.currentGameIndex > 0) return 5;
-  if (!next && !score.finished && game?.winnerSide === undefined) return 4;
-  if ((game?.actions.length ?? 0) === 0) return 1;
-  return 2;
+  if (!next && game?.winnerSide === undefined) return 4;
+  if (state.series.currentGameIndex === 0) return (game?.actions.length ?? 0) === 0 ? 1 : 2;
+  if (state.series.config.fearlessMode === "off") return 2;
+  return 5;
 }
 
 function PrepPath({ route }: { route: RouteId }) {
@@ -45,13 +47,25 @@ function PrepPath({ route }: { route: RouteId }) {
       <ol>
         {PREP_STEPS.map((step) => {
           const active = step.n === current;
+          const className = active ? "prep-step active" : "prep-step";
+          const body = (
+            <>
+              <span className="prep-n">{step.n}</span>
+              <span>{step.label}</span>
+              {active && <span className="prep-now">Current</span>}
+            </>
+          );
           return (
             <li key={step.n}>
-              <a href={step.href} className={active ? "prep-step active" : "prep-step"} aria-current={active ? "step" : undefined}>
-                <span className="prep-n">{step.n}</span>
-                <span>{step.label}</span>
-                {active && <span className="prep-now">Current</span>}
-              </a>
+              {step.href ? (
+                <a href={step.href} className={className} aria-current={active ? "step" : undefined}>
+                  {body}
+                </a>
+              ) : (
+                <span className={className} aria-current={active ? "step" : undefined}>
+                  {body}
+                </span>
+              )}
             </li>
           );
         })}

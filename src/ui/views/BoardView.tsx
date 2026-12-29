@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { championViews, currentTeams, seriesScoreLine, poolReports } from "../../app/selectors.ts";
 import { championName, teamName } from "../../app/dataset.ts";
 import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
@@ -184,9 +184,13 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
           {game.winnerSide === side && <Badge tone="green">Winner</Badge>}
         </h4>
         <div className="slot-label">Bans</div>
-        <ul className="slots">{Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`))}</ul>
+        <ul className="slots" aria-label={`${side === "blue" ? "Blue" : "Red"} bans, Game ${game.gameNumber}`}>
+          {Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`))}
+        </ul>
         <div className="slot-label">Picks</div>
-        <ul className="slots">{Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role))}</ul>
+        <ul className="slots" aria-label={`${side === "blue" ? "Blue" : "Red"} picks, Game ${game.gameNumber}`}>
+          {Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role))}
+        </ul>
       </div>
     );
   };
@@ -255,6 +259,7 @@ function ChampionPicker() {
   const { state, dispatch } = useStore();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<Role | "all">("all");
+  const searchRef = useRef<HTMLInputElement>(null);
   const views = useMemo(() => championViews(state), [state]);
   const { nextSlot } = currentTeams(state);
   const q = query.trim().toLowerCase();
@@ -270,7 +275,7 @@ function ChampionPicker() {
       actions={<Badge tone={lockedCount > 0 ? "amber" : "grey"}>{lockedCount} Fearless-locked</Badge>}
     >
       <div className="picker-tools">
-        <input type="search" aria-label="Search champion" placeholder="Search champion..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input ref={searchRef} type="search" aria-label="Search champion" placeholder="Search champion..." value={query} onChange={(e) => setQuery(e.target.value)} />
         <fieldset className="role-pills" aria-label="Filter by role">
           <button type="button" className={role === "all" ? "role-pill active" : "role-pill"} aria-pressed={role === "all"} onClick={() => setRole("all")}>
             All
@@ -299,6 +304,7 @@ function ChampionPicker() {
             onClick={() => {
               setQuery("");
               setRole("all");
+              searchRef.current?.focus();
             }}
           >
             Show all champions

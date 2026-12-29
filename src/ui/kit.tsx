@@ -118,6 +118,26 @@ export function PreviewPre({ label, testId, children }: { label: string; testId:
   );
 }
 
+/** Scrollable report preview: same keyboard contract as PreviewPre. */
+export function ScrollRegion({
+  label,
+  className,
+  testId,
+  children,
+}: {
+  label: string;
+  className?: string;
+  testId?: string;
+  children: ReactNode;
+}) {
+  const [ref, scrolls] = useOverflows<HTMLElement>();
+  return (
+    <article ref={ref} className={className} data-testid={testId} tabIndex={scrolls ? 0 : undefined} role="region" aria-label={label}>
+      {children}
+    </article>
+  );
+}
+
 export function Badge({ tone, children }: { tone: "cyan" | "amber" | "red" | "green" | "grey"; children: ReactNode }) {
   return <span className={`badge badge-${tone}`}>{children}</span>;
 }

@@ -11,7 +11,7 @@
  *  - text files too large to scan (> 2 MB) outside dist/ (dist/ is build output: its text is not scanned, its file types still are)
  * Scanned text extensions: see TEXT_EXT. Binary files other than the media types above are not inspected. The scripts and tests of the
  * guards themselves are scanned like any other file.
- *  - media (docs/screens, docs/demo) that is not pinned by hash in docs/media-manifest.json, or whose hash changed
+ *  - media (docs/screens, docs/screenshots, docs/demo) that is not pinned by hash in docs/media-manifest.json, or whose hash changed
  * Usage: node scripts/ip-scan.mjs [--root <dir>]
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
