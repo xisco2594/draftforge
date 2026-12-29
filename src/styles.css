@@ -578,7 +578,7 @@ html,body{font-size:15px;line-height:1.45}
 .board-pane .game-card:not(.current) .slot-role{display:none}
 .board-pane .game-card:not(.current) .slot-label{font-size:11px;margin-top:2px}
 .board-pane .game-card:not(.current) .slot-empty{width:14px;height:14px}
-.board-pane .fearless-footnote{margin:0;font-size:11px;line-height:1.25}
+.board-pane .fearless-footnote{margin:0;font-size:11px;line-height:1.3}
 .app:has(main[data-route="board"]) .legal-footer{margin-top:4px;padding:4px 0 0;font-size:11px;line-height:1.3}
 .app:has(main[data-route="board"]) .legal-footer p{margin:0 0 1px}
 .report-preview{max-height:min(640px,62vh)}
@@ -588,4 +588,244 @@ html,body{font-size:15px;line-height:1.45}
   .topbar,.context,.prep-path,.notice,.btn,.tabs,.skip{display:none!important}
   .app:has(main[data-route="board"]) .context{display:none!important}
   .app:has(main[data-route="board"]){height:auto;overflow:visible;display:block}
+}
+
+/* ===== Hextech client style: tokens, type, frames. Layout density stays. ===== */
+@font-face{font-family:Barlow;src:url("/fonts/Barlow-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url("/fonts/Barlow-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url("/fonts/Barlow-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url("/fonts/Barlow-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Cinzel;src:url("/fonts/Cinzel-VariableFont_wght.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+
+:root{
+  --lol-bg:#010a13; --lol-bg-2:#091428; --lol-panel:#0a1428; --lol-panel-2:#0f1d33;
+  --lol-raised:#1e2328; --lol-raised-2:#1e282d;
+  --lol-gold-100:#f0e6d2; --lol-gold-200:#c8aa6e; --lol-gold-300:#cdbe91; --lol-gold-400:#c89b3c;
+  --lol-gold-500:#785a28; --lol-gold-600:#463714; --lol-gold-700:#32281e;
+  --lol-cyan:#0ac8b9; --lol-cyan-100:#cdfafa; --lol-blue-300:#0397ab; --lol-blue-400:#005a82; --lol-blue-500:#0a323c;
+  --lol-text:#f0e6d2; --lol-muted:#cdbe91; --lol-muted-2:#a09b8c;
+  --lol-ok:#8dd5b0; --lol-warn:#edc986; --lol-err:#f59898;
+  --font-display:"Cinzel","Trajan Pro",Georgia,serif;
+  --font-ui:"Barlow","Segoe UI",Roboto,system-ui,sans-serif;
+  --font-num:"Barlow",ui-monospace,Consolas,monospace;
+  --bg:#010a13; --panel:#0a1428; --elevated:#1e2328; --border:rgb(200 170 110 / 0.28);
+  --text:#f0e6d2; --muted:#cdbe91; --accent:#c8aa6e; --focus:#0ac8b9;
+  --ok:#8dd5b0; --warn:#edc986; --err:#f59898;
+  --graphite-900:#010a13; --graphite-800:#0a1428; --graphite-700:#1e2328; --graphite-600:#1e282d; --graphite-500:#785a28;
+  --night-900:#091428; --night-800:#0a1428; --night-700:#0f1d33;
+  --amber:#c8aa6e; --amber-soft:#f0e6d2; --cyan:#0ac8b9; --cyan-soft:#cdfafa;
+  --green:#8dd5b0; --red:#f59898; --line:#785a28;
+  --surface:#0a1428; --surface-2:#010a13;
+  --font:var(--font-ui); --mono:var(--font-num);
+  --grad-gold:linear-gradient(to top,#785a28,#c89b3c,#c8aa6e);
+  --grad-gold-hover:linear-gradient(to top,#c89b3c,#c8aa6e,#f0e6d2);
+  --grad-gold-press:linear-gradient(to top,#463714,#463714,#785a28);
+  --grad-frame:linear-gradient(180deg,#785a28,#463714 55%,#785a28);
+  --grad-panel:linear-gradient(180deg,#0d1a30,#0a1428 60%,#081120);
+  --glow-cyan:0 0 0 1px var(--lol-cyan),0 0 12px rgb(10 200 185 / 0.45);
+  --glow-gold:0 0 0 1px var(--lol-gold-200),0 0 10px rgb(200 170 110 / 0.35);
+  --line-soft:1px solid rgb(200 170 110 / 0.18);
+  --shadow-panel:inset 0 1px 0 rgb(240 230 210 / 0.04),0 8px 24px rgb(0 0 0 / 0.45);
+  --radius:2px; --radius-lg:2px; --cut-sm:6px; --cut-md:10px;
+}
+
+html,body{background-color:var(--lol-bg);color:var(--lol-text);font:400 15px/1.45 var(--font-ui)}
+body{
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgb(9 20 40 / 0.95), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgb(240 230 210 / 0.035) 0.6px, transparent 0.7px);
+  background-size:3px 3px;mix-blend-mode:screen;
+}
+.app{position:relative;z-index:1}
+a{color:var(--lol-cyan-100)}
+code{font-family:var(--font-num);background:var(--lol-raised);color:var(--lol-gold-100);border-radius:2px}
+h1,h2,h3,h4{letter-spacing:0}
+.muted{color:var(--lol-muted)}
+:focus-visible{outline:2px solid var(--lol-cyan);outline-offset:2px;border-radius:0}
+
+.topbar{
+  position:relative;background:linear-gradient(180deg,#091428,#010a13);
+  border-bottom:0;padding-bottom:10px;
+}
+.topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,#785a28 20%,#c8aa6e 50%,#785a28 80%,transparent);
+}
+.brand-mark{border-color:var(--lol-gold-200);border-right-color:var(--lol-cyan);border-bottom-color:var(--lol-cyan);border-radius:0;background:transparent}
+.brand h1{font:700 24px/1.15 var(--font-display);text-transform:uppercase;letter-spacing:.08em;color:var(--lol-gold-100)}
+.brand-tagline,.brand p{font-family:var(--font-ui);color:var(--lol-muted)}
+.nav{gap:2px}
+.nav-link{
+  font:600 13px/1 var(--font-display);text-transform:uppercase;letter-spacing:.10em;
+  color:var(--lol-gold-300);background:transparent;border:0;border-bottom:2px solid transparent;
+  border-radius:0;min-height:40px;padding:0 12px;box-shadow:none;
+}
+.nav-link:hover{color:var(--lol-gold-100);border-bottom-color:var(--lol-gold-500);background:transparent}
+.nav-link.active{
+  color:var(--lol-gold-100);background:linear-gradient(to top,rgb(200 170 110 / 0.16),transparent 70%);
+  border:0;border-bottom:2px solid var(--lol-gold-200);box-shadow:none;font-weight:600;
+}
+
+.prep-step{
+  border-radius:0;border:var(--line-soft);background:var(--lol-panel);color:var(--lol-muted);
+  font:600 13px/1.2 var(--font-ui);
+}
+.prep-step:hover{color:var(--lol-gold-100);border-color:var(--lol-gold-500)}
+.prep-step.active{background:var(--grad-gold);color:#010a13;border-color:var(--lol-gold-200)}
+.prep-n{
+  width:18px;height:18px;min-width:18px;border-radius:0;transform:rotate(45deg);
+  border:1px solid var(--lol-gold-500);background:transparent;color:var(--lol-gold-300);
+  font:600 10px/1 var(--font-ui);
+}
+.prep-n span{display:inline-block;transform:rotate(-45deg)}
+.prep-step.active .prep-n{background:transparent;border-color:#010a13;color:#010a13}
+.prep-now{color:inherit}
+
+.context{background:var(--lol-panel);border:var(--line-soft);color:var(--lol-muted)}
+.context strong{color:var(--lol-text)}
+.badge{
+  border-radius:2px;font:600 12px/1.4 var(--font-ui);letter-spacing:.02em;padding:2px 8px;
+}
+.badge-cyan{background:#0a323c;color:var(--lol-cyan-100);border-color:var(--lol-cyan)}
+.badge-amber{background:#32281e;color:var(--lol-gold-100);border-color:var(--lol-gold-400)}
+.badge-grey{background:var(--lol-raised);color:var(--lol-muted);border-color:var(--lol-gold-500)}
+.badge-green{background:#0f2a22;color:var(--lol-ok);border-color:var(--lol-ok)}
+.badge-red{background:#3a1519;color:var(--lol-err);border-color:var(--lol-err)}
+
+.card,.setup-drawer,.game-card,.order-phase,.pool-row,.next-action-bar,.empty-state,.drawer{
+  border-radius:2px;
+}
+.card{
+  background:var(--grad-panel) padding-box, var(--grad-frame) border-box;
+  border:1px solid transparent;
+  box-shadow:var(--shadow-panel);
+}
+.board-pane>.card,.picker-pane>.card,.stack>.card,.tendency-panel>.card,.whatif-panel>.card{
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);
+}
+.card-head{border-bottom:1px solid rgb(200 170 110 / 0.25)}
+.card-head h2,.board-workspace .card-head h2,h2{
+  font:600 18px/1.25 var(--font-display);text-transform:uppercase;letter-spacing:.08em;color:var(--lol-gold-100);
+}
+.card h3,.report-section h3,.game-card h3,.board-workspace .game-card h3{
+  font-family:var(--font-display);text-transform:uppercase;letter-spacing:.06em;color:var(--lol-gold-200);font-weight:600;
+}
+.card .report-preview-title,.report-preview-title{
+  font:600 20px/1.25 var(--font-display);text-transform:uppercase;letter-spacing:.06em;color:var(--lol-gold-100);
+}
+.setup-title{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.08em;color:var(--lol-gold-100)}
+.setup-drawer{background:var(--grad-panel) padding-box, var(--grad-frame) border-box;border:1px solid transparent}
+.setup-pill,.setup-toggle-pill{border-radius:2px;border-color:rgb(200 170 110 / 0.28);background:#07101f;color:var(--lol-muted)}
+.game-card{background:#07101f;border:var(--line-soft)}
+.game-card.current{border-color:rgb(240 230 210 / 0.28);box-shadow:none}
+.order-phase{background:#07101f;border:var(--line-soft)}
+.phase-label,.board-workspace .phase-label,.slot-label,.board-workspace .slot-label{
+  font-family:var(--font-ui);font-weight:600;text-transform:uppercase;letter-spacing:.10em;color:var(--lol-gold-300);
+}
+
+.btn{
+  font:500 14px/1 var(--font-ui);color:var(--lol-gold-100);
+  background:linear-gradient(to top,#010a13,#1e2328);
+  border:1px solid var(--lol-gold-500);border-radius:2px;
+  transition:border-color 120ms cubic-bezier(0.16,1,0.3,1),color 120ms,background 120ms;
+}
+.btn:hover:not(:disabled){border-color:var(--lol-gold-200);color:#fff;background:linear-gradient(to top,#0a1428,#1e282d)}
+.btn:active:not(:disabled){border-color:var(--lol-gold-400);background:#010a13}
+.btn:disabled{opacity:1;color:#8a8578;border-color:#3c3c41;cursor:not-allowed}
+.btn-primary{
+  font:600 14px/1 var(--font-ui);text-transform:uppercase;letter-spacing:.06em;
+  color:#010a13;background:var(--grad-gold);border:1px solid var(--lol-gold-200);
+  min-height:36px;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+}
+.btn-primary:hover:not(:disabled){background:var(--grad-gold-hover);color:#010a13;border-color:var(--lol-gold-100)}
+.btn-primary:active:not(:disabled){background:var(--grad-gold-press);color:var(--lol-gold-100)}
+.btn-primary:disabled{background:#3c3c41;color:#a09b8c;border-color:#5b5a56}
+.btn-primary:focus-visible{outline:2px solid var(--lol-cyan);outline-offset:3px}
+.btn-blue{border-color:var(--blue-side);color:var(--blue-side-soft)}
+.btn-red{border-color:var(--red-side);color:var(--red-side-soft)}
+.skip{background:var(--grad-gold);color:#010a13;border-radius:2px}
+
+input,select,textarea{
+  font-family:var(--font-ui);background:#07101f;color:var(--lol-text);
+  border:1px solid var(--lol-gold-500);border-radius:2px;
+}
+label{color:var(--lol-muted);font-family:var(--font-ui)}
+
+.side-blue.side,.side.side-blue{border-left-color:var(--blue-side)}
+.side.side-red{border-left-color:var(--red-side)}
+.dot-blue{background:var(--blue-side)} .dot-red{background:var(--red-side)}
+.slot,.board-workspace .slot,.board-pane .game-card:not(.current) .slot{
+  border:1px solid var(--lol-gold-500);border-radius:0;border-style:solid;
+  background:linear-gradient(180deg,#0a1428,#07101f);
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+.slot.filled{border-color:var(--lol-gold-200);background:var(--lol-raised)}
+.slot-empty,.board-workspace .slot-empty,.board-pane .game-card:not(.current) .slot-empty{
+  border-radius:0;border:1px dashed rgb(200 170 110 / 0.45);transform:rotate(45deg);
+  width:12px;height:12px;background:transparent;
+}
+.slot.next,.order-chip.next{
+  border-color:var(--lol-cyan);
+  box-shadow:var(--glow-cyan);
+  animation:lol-pulse 2.4s cubic-bezier(0.16,1,0.3,1) infinite;
+}
+.order-chip.next{background:var(--lol-panel);color:var(--lol-gold-100);font-weight:700}
+.order-chip.next .order-n,.order-chip.next .order-side,.order-chip.next .order-action{color:var(--lol-gold-100);background:transparent}
+@keyframes lol-pulse{
+  0%,100%{box-shadow:0 0 0 1px var(--lol-cyan),0 0 6px rgb(10 200 185 / .30)}
+  50%{box-shadow:0 0 0 1px var(--lol-cyan),0 0 14px rgb(10 200 185 / .55)}
+}
+.order-chip{border-radius:0;background:#07101f;color:var(--lol-muted);border-color:rgb(200 170 110 / 0.28)}
+.order-chip.side-blue{border-left-color:var(--blue-side)}
+.order-chip.side-red{border-left-color:var(--red-side)}
+.order-chip.done{background:var(--lol-raised);color:var(--lol-text)}
+.order-chip .order-action{text-transform:uppercase}
+
+.champ{border-radius:2px;background:var(--lol-raised);border-color:var(--lol-gold-500);color:var(--lol-text)}
+.champ:disabled{opacity:1;color:var(--lol-muted-2)}
+.champ:hover:not(:disabled){border-color:var(--lol-gold-200);box-shadow:var(--glow-gold);background:var(--lol-raised-2);transform:none}
+.champ.is-locked{border-color:var(--lol-gold-400);background:color-mix(in srgb,var(--lol-gold-400) 14%,var(--lol-bg))}
+.champ.is-used{border-style:dashed}
+.lock-tag{background:var(--lol-gold-400);color:#010a13;border-radius:2px}
+.role-pill{border-radius:2px}
+.role-pill.active{background:var(--lol-raised-2);border-color:var(--lol-gold-200)}
+
+.data{font-variant-numeric:tabular-nums;font-family:var(--font-ui)}
+.data th{
+  font:600 12px/1.3 var(--font-ui);text-transform:uppercase;letter-spacing:.06em;
+  color:var(--lol-gold-300);background:#0d1a30;border-bottom:1px solid var(--lol-gold-500);
+}
+.data td{color:var(--lol-text);border-bottom:1px solid rgb(200 170 110 / 0.12)}
+.data tbody tr:nth-child(even){background:rgb(240 230 210 / 0.025)}
+.data tbody tr:hover{background:rgb(10 200 185 / 0.06)}
+.num,.scoreline{font-variant-numeric:tabular-nums;font-family:var(--font-num)}
+
+.tab{border-radius:2px 2px 0 0;background:var(--lol-raised);color:var(--lol-gold-300);border-color:var(--lol-gold-500);font-family:var(--font-ui)}
+.tab.active{background:linear-gradient(to top,rgb(200 170 110 / 0.16),transparent 70%);color:var(--lol-gold-100);border-color:var(--lol-gold-200);font-weight:600}
+.preview{background:#07101f;border-color:var(--lol-gold-500);border-radius:2px;color:var(--lol-text)}
+.report-preview{color:var(--lol-text)}
+.legal-footer{border-top-color:var(--lol-gold-500);color:var(--lol-muted);font-family:var(--font-ui)}
+.notice,.alert,.recommend-callout,.empty-state{border-radius:2px}
+.alert-amber,.notice-info{background:#1a160c;border-color:var(--lol-gold-400);color:var(--lol-text)}
+.recommend-callout{border-left-color:var(--lol-gold-200);background:var(--lol-bg);border-radius:2px}
+.next-action-bar{background:var(--lol-panel);border-color:rgb(200 170 110 / 0.35);box-shadow:none}
+.next-kicker{color:var(--lol-gold-300);font-family:var(--font-ui)}
+.drawer{background:var(--lol-bg-2);border-left:1px solid var(--lol-gold-500)}
+.model-label{border-radius:2px;border-color:var(--lol-gold-400);color:var(--lol-gold-100);font-family:var(--font-ui)}
+.boot-block{background:var(--lol-panel);border-color:var(--lol-gold-500);border-radius:2px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .slot.next,.order-chip.next{animation:none;box-shadow:var(--glow-cyan)}
+}
+@media print{
+  html,body{background:#fff;color:#111}
+  body::before{display:none}
+  .card,.setup-drawer{background:#fff;box-shadow:none;clip-path:none}
 }

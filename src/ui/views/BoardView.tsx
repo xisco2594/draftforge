@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { championViews, currentTeams, seriesScoreLine, poolReports } from "../../app/selectors.ts";
 import { championName, teamName } from "../../app/dataset.ts";
-import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
+import { getNextSlot, getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
 import { ROLES, type FearlessMode, type GameDraftState, type Role, type SeriesFormat, type Side } from "../../engine/types.ts";
 import type { AppState } from "../../app/state.ts";
 import { parseSavedSeries, serializeSeries } from "../../io/seriesFile.ts";
@@ -161,16 +161,19 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
   const ds = state.dataset;
   const isCurrent = index === state.series.currentGameIndex;
   const slots = state.series.config.draftOrder;
+  const nextSlot = getNextSlot(state.series);
   const sideBlock = (side: Side) => {
     const teamId = side === "blue" ? game.blueTeamId : game.redTeamId;
     const bans = game.actions.filter((a) => a.side === side && a.action === "ban");
     const picks = game.actions.filter((a) => a.side === side && a.action === "pick");
     const banSlots = slots.filter((s) => s.side === side && s.action === "ban").length;
     const pickSlots = slots.filter((s) => s.side === side && s.action === "pick").length;
-    const cell = (a: { championId: string } | undefined, key: string, extra?: string) => {
+    const cell = (a: { championId: string } | undefined, key: string, extra: string | undefined, slotIndex: number, action: "ban" | "pick") => {
       const champ = a ? ds.roster.championsById.get(a.championId) : undefined;
+      const filledCount = action === "ban" ? bans.length : picks.length;
+      const isNext = Boolean(isCurrent && !champ && nextSlot && nextSlot.side === side && nextSlot.action === action && filledCount === slotIndex);
       return (
-        <li key={key} className={champ ? "slot filled" : "slot"} title={champ ? champ.name : "empty"}>
+        <li key={key} className={["slot", champ ? "filled" : "", isNext ? "next" : ""].filter(Boolean).join(" ")} title={champ ? champ.name : "empty"}>
           {champ ? <Glyph champion={champ} size={30} decorative /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
           {champ && <span className="slot-name">{champ.name}</span>}
           {extra && champ && <span className="slot-role">{extra}</span>}
@@ -185,11 +188,11 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
         </h4>
         <div className="slot-label">Bans</div>
         <ul className="slots" aria-label={`${side === "blue" ? "Blue" : "Red"} bans, Game ${game.gameNumber}`}>
-          {Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`))}
+          {Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`, undefined, i, "ban"))}
         </ul>
         <div className="slot-label">Picks</div>
         <ul className="slots" aria-label={`${side === "blue" ? "Blue" : "Red"} picks, Game ${game.gameNumber}`}>
-          {Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role))}
+          {Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role, i, "pick"))}
         </ul>
       </div>
     );

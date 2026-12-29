@@ -91,7 +91,7 @@ git check-ignore -v data/grid/sample.json
 
 ## Screenshots
 
-All screenshots use the synthetic pack and are produced from the built app by `node scripts/capture-demo.mjs` (reproducible `?demo=` scenarios, see `src/app/demo.ts`). Judge before/after captures live in `docs/screenshots/before` and `docs/screenshots/after`. They are pinned by hash in `docs/media-manifest.json`.
+All screenshots use the synthetic pack and are produced from the built app by `node scripts/capture-demo.mjs` (reproducible `?demo=` scenarios, see `src/app/demo.ts`). Judge before/after captures live in `docs/screenshots/before` and `docs/screenshots/after`. Hextech restyle captures live in `docs/screenshots/lol-before` and `docs/screenshots/lol-after`. They are pinned by hash in `docs/media-manifest.json`.
 
 | | |
 |---|---|
