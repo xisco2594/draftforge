@@ -25,10 +25,10 @@ export function ReportView() {
             <button type="button" className="btn btn-primary" onClick={() => downloadText(`${base}.md`, "text/markdown", md)}>
               Download Markdown (.md)
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => downloadText(`${base}.html`, "text/html", html)}>
+            <button type="button" className="btn" onClick={() => downloadText(`${base}.html`, "text/html", html)}>
               Download HTML
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => downloadText(`${base}.json`, "application/json", json)}>
+            <button type="button" className="btn" onClick={() => downloadText(`${base}.json`, "application/json", json)}>
               Download JSON
             </button>
             <button type="button" className="btn" onClick={() => openHtmlInNewTab(html)}>
@@ -44,7 +44,7 @@ export function ReportView() {
         }
       >
         <p className="muted">
-          The report is built from the current series, the pool state, the rival tendencies (with n and 95% Wilson intervals and evidence series ids), the selected what-if ban and the Draft Edge breakdown. Everything is generated in your browser.
+          Export report: download Markdown first, then switch to Printable HTML if you need a print layout. The report is built from the current series, the pool state, the rival tendencies (with n and 95% Wilson intervals and evidence series ids), the selected what-if ban and the Draft Edge breakdown. Everything is generated in your browser.
         </p>
         <div className="tabs" role="tablist" aria-label="Report preview format">
           {(

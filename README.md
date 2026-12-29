@@ -107,7 +107,7 @@ A silent, captioned walkthrough (about 80 seconds, 1920x1080, synthetic data onl
 ## Continuous integration
 
 - `.github/workflows/ci.yml`: on every push and pull request, Node 22, `npm ci`, `npx tsc --noEmit`, `npm test`, `npm run check:guards`, `npm run build`, `npm run smoke` (headless Chrome, required), plus `npm run eval:edge` (informational).
-- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). The repository is private and this project never deploys automatically; run it deliberately if you want a Pages build. The build uses `base: './'`, so it works from a repository sub-path.
+- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). Enable GitHub Pages with source **GitHub Actions**, then run the workflow. The 21 Dec 2026 deploy failed because Pages was not enabled (`Get Pages site failed`, HTTP 404). The build uses `base: './'`, so it works from a repository sub-path.
 - Check the latest runs with `gh run list -R xisco2594/draftforge`.
 
 ## Hackathon compliance

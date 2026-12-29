@@ -94,7 +94,10 @@ function RateTable({
   return (
     <Card title={title}>
       {rows.length === 0 ? (
-        <p className="muted">No data for the current filters.</p>
+        <div className="empty-state" role="status">
+          <strong>No data for the current filters.</strong>
+          <p>Widen Patch, Side, Game phase or Role to see rival tendencies again.</p>
+        </div>
       ) : (
         <TableScroll label={title}>
           <table className="data">
@@ -145,7 +148,10 @@ function ShiftTable({ title, rows, label }: { title: string; rows: readonly Fear
   return (
     <Card title={title}>
       {rows.length === 0 ? (
-        <p className="muted">No data for the current filters.</p>
+        <div className="empty-state" role="status">
+          <strong>No data for the current filters.</strong>
+          <p>Widen Patch, Side, Game phase or Role to see rival tendencies again.</p>
+        </div>
       ) : (
         <TableScroll label={title}>
           <table className="data">
@@ -202,7 +208,7 @@ export function TendencyView() {
       <Card title={`Tendency Panel: ${teamName(ds, state.rivalTeamId)}`}>
         <p className="muted">
           Evidence: {report.gamesPlayed} games in {report.seriesPlayed} series (G1: {report.game1Count}, G3+: {report.lateGamesCount}). Every rate shows its sample size n and a 95% Wilson interval; rows with n &lt; 8 are flagged
-          "low n".
+          "low n". Open a series count to read the supporting drafts.
         </p>
         <div className="filters">
           <label>

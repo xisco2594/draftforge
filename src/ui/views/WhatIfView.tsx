@@ -58,7 +58,10 @@ export function WhatIfView() {
 
       {!result ? (
         <Card>
-          <p className="muted">Select a champion to simulate banning in Game 1.</p>
+          <div className="empty-state" role="status">
+            <strong>No ban selected.</strong>
+            <p>Select a champion to simulate banning in Game 1. Use the list above or one of the rival&apos;s most-picked Game 1 champions.</p>
+          </div>
         </Card>
       ) : (
         <>

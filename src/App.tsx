@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { currentTeams, seriesScoreLine } from "./app/selectors.ts";
+import { getNextSlot, getSeriesScore } from "./engine/fearless.ts";
 import type { AppState } from "./app/state.ts";
 import { Badge, LegalFooter } from "./ui/kit.tsx";
 import { ROUTES, StoreProvider, useHashRoute, useStore, type RouteId } from "./ui/store.tsx";
@@ -10,6 +11,54 @@ import { PoolView } from "./ui/views/PoolView.tsx";
 import { ReportView } from "./ui/views/ReportView.tsx";
 import { TendencyView } from "./ui/views/TendencyView.tsx";
 import { WhatIfView } from "./ui/views/WhatIfView.tsx";
+
+const PREP_STEPS = [
+  { n: 1, href: "#/board", label: "Create a series" },
+  { n: 2, href: "#/board", label: "Ban & pick" },
+  { n: 3, href: "#/board", label: "Undo" },
+  { n: 4, href: "#/board", label: "Finish Game 1 and record the winner" },
+  { n: 5, href: "#/board", label: "Fearless locks - Game 2" },
+  { n: 6, href: "#/tendencies", label: "Trends & evidence" },
+  { n: 7, href: "#/whatif", label: "Simulate a ban" },
+  { n: 8, href: "#/report", label: "Export report" },
+] as const;
+
+function currentPrepStep(route: RouteId, state: AppState): number {
+  if (route === "tendencies") return 6;
+  if (route === "whatif") return 7;
+  if (route === "report") return 8;
+  if (route !== "board") return 0;
+  const game = state.series.games[state.series.currentGameIndex];
+  const next = getNextSlot(state.series);
+  const score = getSeriesScore(state.series);
+  if (state.series.currentGameIndex > 0) return 5;
+  if (!next && !score.finished && game?.winnerSide === undefined) return 4;
+  if ((game?.actions.length ?? 0) === 0) return 1;
+  return 2;
+}
+
+function PrepPath({ route }: { route: RouteId }) {
+  const { state } = useStore();
+  const current = currentPrepStep(route, state);
+  return (
+    <nav className="prep-path" aria-label="Prep path">
+      <ol>
+        {PREP_STEPS.map((step) => {
+          const active = step.n === current;
+          return (
+            <li key={step.n}>
+              <a href={step.href} className={active ? "prep-step active" : "prep-step"} aria-current={active ? "step" : undefined}>
+                <span className="prep-n">{step.n}</span>
+                <span>{step.label}</span>
+                {active && <span className="prep-now">Current</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
 
 function ActiveView({ route }: { route: RouteId }) {
   switch (route) {
@@ -101,6 +150,7 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
           </ul>
         </nav>
       </header>
+      <PrepPath route={route} />
       <div className="context">
         <Badge tone={state.dataset.kind === "synthetic" ? "cyan" : "amber"}>{state.dataset.kind === "synthetic" ? "synthetic data" : "imported data"}</Badge>
         <span>

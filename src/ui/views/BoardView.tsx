@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { championViews, currentTeams, seriesScoreLine, poolReports } from "../../app/selectors.ts";
 import { championName, teamName } from "../../app/dataset.ts";
 import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
@@ -63,6 +63,7 @@ function SeriesSetup() {
       <summary className="setup-summary">
         <span className="setup-summary-main">
           <strong className="setup-title">Series setup</strong><Badge tone={ds.kind === "synthetic" ? "cyan" : "amber"}>{ds.kind === "synthetic" ? "synthetic" : "imported"}</Badge>
+          <span className="setup-next">Create a series</span>
           <span className="setup-pill">{state.series.config.format.toUpperCase()}</span>
           <span className="setup-pill">Fearless {state.series.config.fearlessMode}</span>
           <span className="setup-pill">Patch {state.series.patch}</span>
@@ -289,36 +290,53 @@ function ChampionPicker() {
           ))}
         </fieldset>
       </div>
-      <ul className="champ-grid">
-        {shown.map((v) => {
-          const disabled = v.status.kind !== "available";
-          const cls = ["champ", `role-${v.champion.primaryRole}`, v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].filter(Boolean).join(" ");
-          const lockText =
-            v.lockedFor.length === 2 ? "LOCKED (both)" : v.lockedFor[0] === "blue" ? "LOCKED (Blue)" : v.lockedFor[0] === "red" ? "LOCKED (Red)" : "";
-          return (
-            <li key={v.champion.id}>
-              <button
-                type="button"
-                className={cls}
-                disabled={disabled}
-                onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
-                title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
-              >
-                <Glyph champion={v.champion} size={36} decorative />
-                <span className="champ-name">{v.champion.name}</span>{" "}
-                <span className={`champ-meta role-tag-${v.champion.primaryRole}`}>{v.champion.primaryRole}</span>{" "}
-                {lockText && (
-                  <span className="lock-tag">
-                    {lockText}
-                    {v.pickedInGame ? ` G${v.pickedInGame}` : ""}
-                  </span>
-                )}
-                {v.status.kind === "used" && <span className="lock-tag used-tag">USED</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {shown.length === 0 ? (
+        <div className="empty-state" role="status">
+          <strong>No champions match.</strong>
+          <p>Clear the search or choose All to see the full champion pool, then continue the ban or pick.</p>
+          <button
+            type="button"
+            className="btn btn-small"
+            onClick={() => {
+              setQuery("");
+              setRole("all");
+            }}
+          >
+            Show all champions
+          </button>
+        </div>
+      ) : (
+        <ul className="champ-grid">
+          {shown.map((v) => {
+            const disabled = v.status.kind !== "available";
+            const cls = ["champ", `role-${v.champion.primaryRole}`, v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].filter(Boolean).join(" ");
+            const lockText =
+              v.lockedFor.length === 2 ? "LOCKED (both)" : v.lockedFor[0] === "blue" ? "LOCKED (Blue)" : v.lockedFor[0] === "red" ? "LOCKED (Red)" : "";
+            return (
+              <li key={v.champion.id}>
+                <button
+                  type="button"
+                  className={cls}
+                  disabled={disabled}
+                  onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
+                  title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
+                >
+                  <Glyph champion={v.champion} size={36} decorative />
+                  <span className="champ-name">{v.champion.name}</span>{" "}
+                  <span className={`champ-meta role-tag-${v.champion.primaryRole}`}>{v.champion.primaryRole}</span>{" "}
+                  {lockText && (
+                    <span className="lock-tag">
+                      {lockText}
+                      {v.pickedInGame ? ` G${v.pickedInGame}` : ""}
+                    </span>
+                  )}
+                  {v.status.kind === "used" && <span className="lock-tag used-tag">USED</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }
@@ -370,6 +388,7 @@ function NextActionBar() {
 
 export function BoardView() {
   const { state, dispatch } = useStore();
+  const currentGameRef = useRef<HTMLDivElement>(null);
   const { game, blueTeam, redTeam, nextSlot } = currentTeams(state);
   const score = getSeriesScore(state.series);
   const ds = state.dataset;
@@ -378,6 +397,11 @@ export function BoardView() {
     const p = poolReports(state);
     return [...p.blue.collapseAlerts, ...p.red.collapseAlerts];
   }, [state]);
+
+  useEffect(() => {
+    const node = currentGameRef.current;
+    if (node && typeof node.scrollIntoView === "function") node.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [state.series.currentGameIndex, state.series.games[state.series.currentGameIndex]?.actions.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -472,7 +496,9 @@ export function BoardView() {
             )}
             <div className="games">
               {state.series.games.map((g, i) => (
-                <GameCard key={g.gameNumber} game={g} index={i} />
+                <div key={g.gameNumber} ref={i === state.series.currentGameIndex ? currentGameRef : undefined}>
+                  <GameCard game={g} index={i} />
+                </div>
               ))}
             </div>
           </Card>

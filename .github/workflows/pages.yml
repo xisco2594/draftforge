@@ -1,6 +1,9 @@
 name: Deploy to GitHub Pages (manual)
 
-# Manual only: the repository is private and nothing is deployed automatically.
+# Manual only: nothing is deployed automatically. GitHub Pages must be enabled
+# in the repository settings (Pages source: GitHub Actions) before this workflow
+# can publish. The 21 Dec 2026 run failed because Pages was not enabled
+# (configure-pages: Get Pages site failed, HTTP 404).
 on:
   workflow_dispatch:
 
