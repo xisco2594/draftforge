@@ -543,16 +543,23 @@ html,body{font-size:15px;line-height:1.45}
 .app:has(main[data-route="board"]) .context{margin:8px 0}
 .app:has(main[data-route="board"]) .notice{margin:4px 0 6px;padding:8px 12px}
 .board-workspace{gap:8px}
+.board-workspace .scoreline{margin:0 0 4px}
 .board-workspace .card{padding:6px 12px}
 .board-workspace .card-head{margin-bottom:4px;padding-bottom:4px}
-.board-workspace .order-strip{margin:2px 0 4px;gap:6px}
-.board-workspace .order-phase{padding:4px 8px}
-.board-workspace .order-chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.board-workspace .order-chip{min-height:28px;padding:2px 6px;font-size:12px;gap:4px}
-.board-workspace .order-chip .order-n{min-width:1.4em;height:1.4em;font-size:11px}
+.board-workspace .order-strip{margin:2px 0 2px;gap:6px}
+.board-workspace .order-phase{padding:3px 6px}
+.board-workspace .order-chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.board-workspace .order-chip{min-height:22px;padding:1px 3px;font-size:11px;gap:2px;overflow:visible}
+.board-workspace .order-chip .order-n{min-width:1.2em;height:1.2em;font-size:10px}
+.board-workspace .order-side{font-size:11px}
+.board-workspace .order-action{font-size:10px;letter-spacing:.02em}
+@media(max-width:1359px){
+  .board-workspace .order-chip{padding:1px 2px;gap:2px;font-size:10px}
+  .board-workspace .order-side,.board-workspace .order-action{font-size:10px}
+}
 .board-workspace .game-card.current{padding:4px 8px}
 .board-workspace .game-card.current h3{margin-bottom:4px}
-.board-workspace .game-card.current .slot{min-height:32px}
+.board-workspace .game-card.current .slot{min-height:30px}
 .board-workspace .game-card.current .slot-role{display:none}
 .board-workspace .games{gap:2px}
 .board-workspace .game-card{padding:8px 10px}
@@ -565,7 +572,7 @@ html,body{font-size:15px;line-height:1.45}
 .board-workspace .alert{margin:4px 0;padding:6px 10px}
 .board-pane .game-card:not(.current){padding:4px 8px}
 .board-pane .game-card:not(.current) h3{margin-bottom:4px;font-size:15px}
-.board-pane .game-card:not(.current) .slot{min-height:24px;padding:1px}
+.board-pane .game-card:not(.current) .slot{min-height:22px;padding:1px}
 .board-pane .game-card:not(.current) .glyph{width:18px!important;height:18px!important}
 .board-pane .game-card:not(.current) .slot-name{font-size:11px}
 .board-pane .game-card:not(.current) .slot-role{display:none}
