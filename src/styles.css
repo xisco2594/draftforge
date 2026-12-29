@@ -2634,3 +2634,361 @@ h2, h3, h4,
     overflow: auto !important;
   }
 }
+
+/* Vision-review fixes: keep the header in flow, picks taller than bans, 44px mobile targets. */
+.app .top-band {
+  flex: 0 0 auto !important;
+  min-height: min-content !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.app .brand-tagline,
+.app .brand p {
+  color: #9aa6b4 !important;
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+}
+.app .topbar .nav-link:not(.active) { color: #9aa6b4 !important; }
+.app:has(main[data-route="board"]) .board-workspace > .setup-drawer {
+  top: 8px !important;
+}
+.app:has(main[data-route="board"]) .board-workspace > .setup-drawer:not([open]) {
+  top: 42px !important;
+  right: 8px !important;
+}
+@media (min-width: 769px) {
+  .app:has(main[data-route="board"]) .top-band .context {
+    max-width: calc(100% - 140px) !important;
+  }
+}
+.board-pane .order-phase { gap: 8px; }
+.board-pane .order-chips { margin-left: 8px; }
+.board-pane .order-strip { margin-bottom: 8px; }
+.board-pane .games .game-card .slot.slot-ban {
+  min-height: 48px !important;
+  height: auto !important;
+}
+.board-pane .games .game-card .slot.slot-pick {
+  min-height: 96px !important;
+  height: auto !important;
+}
+@media (min-width: 1200px) and (max-height: 760px) {
+  .app:has(main[data-route="board"]) .top-band {
+    max-height: none !important;
+    min-height: 40px !important;
+    padding-bottom: 4px !important;
+  }
+  .app:has(main[data-route="board"]) .board-workspace > .setup-drawer {
+    top: 4px !important;
+  }
+  .board-pane .games .game-card .slot.slot-ban,
+  .board-pane .games .game-card.current .slot.slot-ban {
+    min-height: 48px !important;
+    height: 56px !important;
+  }
+  .board-pane .games .game-card .slot.slot-pick,
+  .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: 96px !important;
+  }
+  .board-pane .order-phase { gap: 8px !important; }
+  .board-pane .order-chips { margin-left: 8px !important; }
+  .board-pane .order-strip { margin-bottom: 8px !important; }
+}
+@media (min-width: 1440px) {
+  .board-pane .games .game-card .slot.slot-pick,
+  .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 112px !important;
+    height: auto !important;
+  }
+  .board-pane .games .game-card .slot.slot-ban,
+  .board-pane .games .game-card.current .slot.slot-ban {
+    min-height: 56px !important;
+    height: auto !important;
+    max-height: 72px !important;
+  }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 168px !important;
+    height: 168px !important;
+  }
+  .board-pane .games .game-card.current .slot.slot-pick .slot-portrait,
+  .board-pane .games .game-card.current .slot.slot-pick .slot-empty {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  .board-pane .games .game-card.current .slot.slot-pick {
+    justify-content: center !important;
+  }
+  .app .topbar { padding-bottom: 8px !important; min-height: 72px; height: auto; max-height: none; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .app:has(main[data-route="board"]) .board-pane .order-strip {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex-wrap: wrap !important;
+  }
+  .app:has(main[data-route="board"]) .board-pane .order-phase,
+  .app:has(main[data-route="board"]) .board-pane .order-chips { flex-wrap: wrap !important; }
+  .board-pane .games .game-card .slot.slot-pick,
+  .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: auto !important;
+  }
+  .board-pane .games .game-card .slot.slot-ban,
+  .board-pane .games .game-card.current .slot.slot-ban {
+    min-height: 48px !important;
+    height: auto !important;
+    max-height: 64px !important;
+  }
+}
+@media (max-width: 768px) {
+  html body .app .topbar {
+    height: 44px !important;
+    max-height: 44px !important;
+    min-height: 44px !important;
+  }
+  html body .app .topbar .nav-link {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+  html body .app .top-band .prep-step {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  html body .app .top-band .prep-path {
+    overflow-x: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html body .app:has(main[data-route="board"]) .top-band {
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+  }
+  html body .app .top-band .context {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+@media (max-width: 600px) {
+  html body .app .top-band .context,
+  html body .app .top-band .context span,
+  html body .app .top-band .context strong {
+    white-space: nowrap !important;
+    line-height: 1.4 !important;
+  }
+  html body .app .top-band .context {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    min-height: 24px !important;
+    max-height: 32px !important;
+    height: 32px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html body .app .top-band {
+    padding-bottom: 2px !important;
+  }
+  .board-pane .games .game-card .slot.slot-pick,
+  .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: auto !important;
+  }
+  .board-pane .games .game-card .slot.slot-ban,
+  .board-pane .games .game-card.current .slot.slot-ban {
+    min-height: 48px !important;
+    height: auto !important;
+  }
+}
+
+/* Picks stay taller than bans in every game state, including Game 2 name rows. */
+.app .board-pane .games .game-card .slot.slot-pick,
+.app .board-pane .games .game-card.current .slot.slot-pick,
+.app .board-pane .games .game-card:not(.current) .slot.slot-pick {
+  min-height: 112px !important;
+  height: auto !important;
+}
+.app .board-pane .games .game-card .slot.slot-ban,
+.app .board-pane .games .game-card.current .slot.slot-ban,
+.app .board-pane .games .game-card:not(.current) .slot.slot-ban {
+  min-height: 48px !important;
+  height: auto !important;
+  max-height: none !important;
+}
+@media (min-width: 1200px) and (max-height: 760px) {
+  .app .board-pane .games .game-card .slot.slot-pick,
+  .app .board-pane .games .game-card.current .slot.slot-pick,
+  .app .board-pane .games .game-card:not(.current) .slot.slot-pick {
+    min-height: 112px !important;
+    height: 112px !important;
+  }
+  .app .board-pane .games .game-card .slot.slot-ban,
+  .app .board-pane .games .game-card.current .slot.slot-ban {
+    min-height: 48px !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .app .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 168px !important;
+    height: 168px !important;
+  }
+}
+@media (max-width: 600px) {
+  .app .board-pane .games .game-card .slot.slot-pick,
+  .app .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: auto !important;
+  }
+  .app .board-pane .games .game-card .slot.slot-ban,
+  .app .board-pane .games .game-card.current .slot.slot-ban {
+    max-height: none !important;
+    height: auto !important;
+  }
+  .app .board-pane .games .game-card .slot.slot-pick,
+  .app .board-pane .games .game-card.current .slot.slot-pick,
+  .app .board-pane .games .game-card:not(.current) .slot.slot-pick {
+    min-height: 112px !important;
+    height: auto !important;
+  }
+}
+
+/* Keep board content inside its pane so it cannot paint over the footer, picker, or next-action bar. */
+.app:has(main[data-route="board"]) .board-pane {
+  overflow: auto !important;
+  min-height: 0 !important;
+}
+@media (min-width: 1200px) and (max-height: 760px) {
+  .app .board-pane .games .game-card .slot.slot-pick,
+  .app .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: 96px !important;
+  }
+  .app .board-pane .games .game-card:not(.current) .slot.slot-ban {
+    min-height: 48px !important;
+    height: 56px !important;
+  }
+  .app .board-pane .games .game-card:not(.current) .slot.slot-pick {
+    min-height: 72px !important;
+    height: 72px !important;
+  }
+  .app:has(main[data-route="board"]) .board-pane {
+    overflow: auto !important;
+  }
+}
+@media (max-width: 768px) {
+  html body .app .topbar {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+  }
+  html body .app .topbar nav {
+    min-width: 0 !important;
+    overflow-x: auto !important;
+  }
+  .app:has(main[data-route="board"]) .board-workspace > .setup-drawer:not([open]) {
+    top: 90px !important;
+    height: 44px !important;
+    max-height: 44px !important;
+  }
+  html body .app .top-band .context {
+    max-width: calc(100% - 128px) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  html body .app .topbar nav {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+  .app:has(main[data-route="board"]) .board-pane {
+    overflow: auto !important;
+    position: relative;
+    z-index: 1;
+  }
+  .app:has(main[data-route="board"]) .picker-pane {
+    position: relative;
+    z-index: 2;
+    background: #071018;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .app:has(main[data-route="board"]) .board-pane .order-strip {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .app:has(main[data-route="board"]) .board-pane .order-phase {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    gap: 4px !important;
+  }
+  .app:has(main[data-route="board"]) .board-pane .order-chip {
+    min-height: 28px !important;
+    padding: 0 4px !important;
+  }
+  .app:has(main[data-route="board"]):not(:has(.game-card:not(.current))) .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 64px !important;
+    height: 64px !important;
+  }
+}
+@media (max-width: 900px) {
+  .app:has(main[data-route="board"]) .picker-pane {
+    flex: 0 0 112px !important;
+    max-height: 112px !important;
+  }
+}
+@media (min-width: 1200px) and (max-height: 760px) {
+  .app .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: 96px !important;
+  }
+  .app:has(main[data-route="board"]):not(:has(.game-card:not(.current))) .board-pane .games .game-card.current .slot.slot-pick {
+    min-height: 76px !important;
+    height: 76px !important;
+  }
+  .app .board-pane .games .game-card:not(.current) .slot.slot-ban {
+    min-height: 48px !important;
+    height: 48px !important;
+  }
+  .app .board-pane .games .game-card:not(.current) .slot.slot-pick {
+    min-height: 64px !important;
+    height: 64px !important;
+  }
+  .app:has(main[data-route="board"]) .board-pane .order-strip {
+    margin-top: 4px !important;
+    margin-bottom: 8px !important;
+  }
+  .app .board-pane .fearless-footnote {
+    margin-top: 4px !important;
+    margin-bottom: 0 !important;
+  }
+}
+@media (min-width: 1440px) and (max-height: 920px) {
+  .app .board-pane .games:has(.game-card:not(.current)) .game-card.current .slot.slot-pick {
+    min-height: 96px !important;
+    height: 96px !important;
+  }
+}
+@media (max-width: 600px) {
+  html body .app .top-band .context > span,
+  html body .app .top-band .context span:not(.badge),
+  html body .app .top-band .context strong {
+    white-space: nowrap !important;
+    display: inline !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+}
