@@ -1346,13 +1346,18 @@ h3,h4,.game-card h3,.game-card h4,.board-pane .game-card h3,.board-pane .game-ca
   .game-card .slot-pick .slot-portrait,
   .game-card .slot-pick .slot-empty{width:64px!important;height:64px!important}
 }
+.slot-ban .slot-portrait,
+.slot-ban .slot-empty,
+.slot-pick .slot-portrait,
+.slot-pick .slot-empty{width:48px!important;height:48px!important}
+.slot-ban,.slot-pick{min-width:48px;min-height:48px}
 @media(max-width:430px){
   .game-card .slot-pick .slot-portrait,
-  .game-card .slot-pick .slot-empty{width:44px!important;height:44px!important}
+  .game-card .slot-pick .slot-empty,
   .game-card .slot-ban .slot-portrait,
-  .game-card .slot-ban .slot-empty{width:36px!important;height:36px!important}
+  .game-card .slot-ban .slot-empty{width:48px!important;height:48px!important}
   .game-card .slot-pick{min-height:64px}
-  .game-card .slot-ban{min-width:36px;min-height:36px}
+  .game-card .slot-ban{min-width:48px;min-height:48px}
 }
 
 @media(min-width:1200px) and (min-height:700px){
@@ -1476,11 +1481,13 @@ h3,h4,.game-card h3,.game-card h4,.board-pane .game-card h3,.board-pane .game-ca
   .board-pane .games:has(.game-card:not(.current)) .game-card .slot.slot-pick .glyph.slot-portrait,
   .board-pane .games .game-card .slot.slot-pick .slot-empty{width:64px!important;height:64px!important}
 }
-@media(max-width:430px){
+@media(max-width:1199px){
   .board-pane .games .game-card .slot.slot-pick .glyph.slot-portrait,
-  .board-pane .games .game-card .slot.slot-pick .slot-empty{width:44px!important;height:44px!important}
+  .board-pane .games .game-card .slot.slot-pick .slot-empty,
   .board-pane .games .game-card .slot.slot-ban .glyph.slot-portrait,
-  .board-pane .games .game-card .slot.slot-ban .slot-empty{width:36px!important;height:36px!important}
+  .board-pane .games .game-card .slot.slot-ban .slot-empty{width:48px!important;height:48px!important}
+  .board-pane .games .game-card .slot.slot-ban,
+  .board-pane .games .game-card .slot.slot-pick{min-width:48px;min-height:48px}
 }
 
 /* 1280x720: keep the board inside the pane, and show the full draft order. */

@@ -434,8 +434,8 @@ export function BoardView() {
   return (
     <div className="board-workspace">
       <SeriesSetup key={seriesSetupKey(state)} />
-      <div className="board-split">
-        <div className="board-pane board">
+      <div className="board-split board">
+        <div className="board-pane">
           <Card
             title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}
             actions={
