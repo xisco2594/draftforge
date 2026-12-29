@@ -2,7 +2,7 @@
 
 **Live demo:** [https://xisco2594.github.io/draftforge/](https://xisco2594.github.io/draftforge/) (lowercase path; `/DraftForge/` returns 404).
 
-**Feature map:** [docs/feature-map.md](docs/feature-map.md) lists every user-facing control, the literal label, and the click path. Update it in the same pull request that changes a feature.
+**Feature map:** [docs/feature-map.md](docs/feature-map.md) is the demo-recording script: the main flows, literal labels, and click paths. Update it in the same pull request that changes a feature.
 
 **DraftForge** turns a Best-of-3 / Best-of-5 **Fearless Draft** series into one evidence-backed plan: it tracks which champions each team has burned across games, measures remaining comfort pool pressure per role, surfaces opponent tendencies with sample sizes (`n`) and 95% Wilson confidence intervals, and simulates *"What if I ban X in Game 1?"* scenarios.
 
