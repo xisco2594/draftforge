@@ -19,7 +19,7 @@ export function Glyph({
 }) {
   const svg = useMemo(() => renderChampionGlyphSvg(champion, size), [champion, size]);
   // biome-ignore lint/security/noDangerouslySetInnerHtml: the SVG is generated in code by renderChampionGlyphSvg and every user-supplied string (champion name) goes through escapeXml in src/synth/glyph.ts.
-  const classes = ["glyph", "glyph-art", className].filter(Boolean).join(" ");
+  const classes = ["glyph", className].filter(Boolean).join(" ");
   return <span className={classes} style={{ width: size, height: size }} aria-hidden={decorative ? true : undefined} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 

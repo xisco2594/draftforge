@@ -112,14 +112,16 @@ export function renderChampionGlyphSvg(
   const colors = ROLE_COLORS[champion.primaryRole];
   const monogram = getChampionMonogram(champion.name);
   const seed = hashStringToUint32(champion.id);
+  const label = escapeXml(`${champion.name} (${colors.label})`);
   const safeSize = Number.isFinite(size) && size > 0 ? Math.floor(size) : 64;
 
   return [
-    `<svg class="glyph-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="${safeSize}" height="${safeSize}" viewBox="0 0 64 64" role="img" aria-label="${escapeXml(champion.name)} champion glyph" focusable="false">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${safeSize}" height="${safeSize}" viewBox="0 0 64 64" role="img" aria-label="${label}">`,
+    `<title>${label}</title>`,
     `<polygon points="${hexPointsString()}" fill="${colors.primary}" stroke="${colors.accent}" stroke-width="2" stroke-linejoin="round"/>`,
     `<g color="${colors.accent}">${buildInnerLines(seed)}</g>`,
     buildRoleEmblem(champion.primaryRole, colors.accent),
-    `<text class="glyph-art" aria-hidden="true" x="32" y="30" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" fill="${colors.accent}">${escapeXml(monogram)}</text>`,
+    `<text class="glyph-art" aria-hidden="true" x="32" y="30" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" fill="${colors.accent}">${escapeXml(monogram)}</text>`,
     `</svg>`,
   ].join("");
 }
