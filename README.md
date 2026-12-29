@@ -1,5 +1,7 @@
 # DraftForge
 
+**Live demo:** [https://xisco2594.github.io/draftforge/](https://xisco2594.github.io/draftforge/) (lowercase path; `/DraftForge/` returns 404).
+
 **DraftForge** turns a Best-of-3 / Best-of-5 **Fearless Draft** series into one evidence-backed plan: it tracks which champions each team has burned across games, measures remaining comfort pool pressure per role, surfaces opponent tendencies with sample sizes (`n`) and 95% Wilson confidence intervals, and simulates *"What if I ban X in Game 1?"* scenarios.
 
 ## Synthetic-First & GRID Data Guard
@@ -107,7 +109,7 @@ A silent, captioned walkthrough (about 80 seconds, 1920x1080, synthetic data onl
 ## Continuous integration
 
 - `.github/workflows/ci.yml`: on every push and pull request, Node 22, `npm ci`, `npx tsc --noEmit`, `npm test`, `npm run check:guards`, `npm run build`, `npm run smoke` (headless Chrome, required), plus `npm run eval:edge` (informational).
-- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). Enable GitHub Pages with source **GitHub Actions**, then run the workflow. The 21 Dec 2026 deploy failed because Pages was not enabled (`Get Pages site failed`, HTTP 404). The build uses `base: './'`, so it works from a repository sub-path.
+- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). GitHub Pages is enabled with source **GitHub Actions**. `main` is live at [https://xisco2594.github.io/draftforge/](https://xisco2594.github.io/draftforge/). The 21 Dec 2026 deploy failed because Pages was not enabled then (`Get Pages site failed`, HTTP 404). The build uses `base: './'`, so it works from a repository sub-path.
 - Check the latest runs with `gh run list -R xisco2594/draftforge`.
 
 ## Hackathon compliance
