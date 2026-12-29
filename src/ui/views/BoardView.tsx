@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { championViews, currentTeams, seriesScoreLine, poolReports } from "../../app/selectors.ts";
 import { championName, teamName } from "../../app/dataset.ts";
 import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
@@ -62,8 +62,7 @@ function SeriesSetup() {
     <details className="setup-drawer">
       <summary className="setup-summary">
         <span className="setup-summary-main">
-          <strong className="setup-title">Series setup</strong><Badge tone={ds.kind === "synthetic" ? "cyan" : "amber"}>{ds.kind === "synthetic" ? "synthetic" : "imported"}</Badge>
-          <span className="setup-next">Create a series</span>
+          <strong className="setup-title">Series setup</strong>
           <span className="setup-pill">{state.series.config.format.toUpperCase()}</span>
           <span className="setup-pill">Fearless {state.series.config.fearlessMode}</span>
           <span className="setup-pill">Patch {state.series.patch}</span>
@@ -388,7 +387,6 @@ function NextActionBar() {
 
 export function BoardView() {
   const { state, dispatch } = useStore();
-  const currentGameRef = useRef<HTMLDivElement>(null);
   const { game, blueTeam, redTeam, nextSlot } = currentTeams(state);
   const score = getSeriesScore(state.series);
   const ds = state.dataset;
@@ -397,11 +395,6 @@ export function BoardView() {
     const p = poolReports(state);
     return [...p.blue.collapseAlerts, ...p.red.collapseAlerts];
   }, [state]);
-
-  useEffect(() => {
-    const node = currentGameRef.current;
-    if (node && typeof node.scrollIntoView === "function") node.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [state.series.currentGameIndex, state.series.games[state.series.currentGameIndex]?.actions.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -496,9 +489,7 @@ export function BoardView() {
             )}
             <div className="games">
               {state.series.games.map((g, i) => (
-                <div key={g.gameNumber} ref={i === state.series.currentGameIndex ? currentGameRef : undefined}>
-                  <GameCard game={g} index={i} />
-                </div>
+                <GameCard key={g.gameNumber} game={g} index={i} />
               ))}
             </div>
           </Card>

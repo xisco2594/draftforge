@@ -133,9 +133,9 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          <div>
+          <div className="brand-copy">
             <h1>DraftForge</h1>
-            <p>Fearless draft series planner. Evidence first: every number carries its n.</p>
+            <p className="brand-tagline">Fearless draft series planner. Evidence first: every number carries its n.</p>
           </div>
         </div>
         <nav aria-label="Views">

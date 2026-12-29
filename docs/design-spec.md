@@ -30,9 +30,11 @@ Amber is reserved for the current step and the primary action. Status never reli
 - UI family: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
 - Metrics: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` with `tabular-nums`
 - Body at 1920×1080: `15px / 1.45`
-- Brand title: `20px / 600`
-- Card titles: `16px / 600`
-- Table headers: `12px / 600`, uppercase, letter-spacing `0.05em`
+- Brand title: `22px / 700`
+- Brand tagline: `14px / 1.3`, one line at 1920
+- Card titles: `18px / 700`
+- Section labels (`BAN 1`, `PICK 1`): `13px / 700`, letter-spacing `0.08em`
+- Table body: `14px`; table headers: `12px / 600`, uppercase, letter-spacing `0.05em`
 - Secondary / legal: `13px / 1.5`
 
 ## Spacing, radius, shadow
@@ -49,8 +51,10 @@ Amber is reserved for the current step and the primary action. Status never reli
 
 - App width: `min(1840px, 100%)` with `20px` side padding, so the board and tables use the judge viewport.
 - Header, synthetic-data context bar, and Riot footer stay on every view, including Series Board.
-- Series Board: setup drawer, split board/pool, pinned next-action bar. The workspace fills the remaining viewport so Game 2 and the next action stay on screen.
-- Prep path under the header: seven numbered steps that match the demo flow. The current step is marked with text (`Current`) as well as the amber fill.
+- One synthetic indicator: the context-bar badge `synthetic data`. Series setup does not repeat it.
+- One create-series path: open Series setup and press `Start new series`. The prep path only points at that step.
+- Series Board: setup drawer, split board/pool, pinned next-action bar. The workspace fills the remaining viewport so Game 1, Game 2 Fearless locks, and the next action stay on screen. Completed games use a denser slot size so the current game stays readable.
+- Prep path under the header: eight numbered steps that match the demo flow. The current step is marked with text (`Current`) as well as the amber fill.
 
 ## Components
 

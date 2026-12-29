@@ -204,7 +204,7 @@ export function TendencyView() {
   const shiftChamps = report.championShiftG1VsLate.filter((e) => f.role === "all" || roleOf(e.key) === f.role).slice(0, 8);
 
   return (
-    <div className="stack">
+    <div className="stack tendency-panel">
       <Card title={`Tendency Panel: ${teamName(ds, state.rivalTeamId)}`}>
         <p className="muted">
           Evidence: {report.gamesPlayed} games in {report.seriesPlayed} series (G1: {report.game1Count}, G3+: {report.lateGamesCount}). Every rate shows its sample size n and a 95% Wilson interval; rows with n &lt; 8 are flagged

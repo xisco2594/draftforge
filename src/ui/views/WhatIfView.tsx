@@ -15,7 +15,7 @@ export function WhatIfView() {
   const insufficient = result?.verdict === "insufficient sample";
 
   return (
-    <div className="stack">
+    <div className="stack whatif-panel">
       <Card title={`What-if Ban Simulator: what if we ban ${bannedChamp?.name ?? "X"} in G1 against ${rivalName}?`}>
         <p className="muted">
           Combines the deterministic Fearless pool trajectory of {rivalName} with what they did historically when this champion was banned in Game 1. Association, not causation. With n &lt; 8 the historical recommendation is blocked.
@@ -76,7 +76,7 @@ export function WhatIfView() {
               </div>
             ) : (
               <>
-                <p>
+                <p className="recommend-callout">
                   <strong>Recommendation.</strong> {result.recommendation}
                 </p>
                 <TableScroll label="Ban impact by role">
