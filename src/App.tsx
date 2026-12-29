@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { currentTeams, seriesScoreLine } from "./app/selectors.ts";
 import { getNextSlot, getSeriesScore } from "./engine/fearless.ts";
 import type { AppState } from "./app/state.ts";
@@ -135,6 +135,64 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
     setAnnouncement(`${routeLabel} view`);
     if (!pointerNav.current) mainRef.current?.focus({ preventScroll: true });
   }, [routeLabel]);
+
+  // A scrolled nav link still intersects the viewport, so a sliver under 44px fails the mobile tap target.
+  useLayoutEffect(() => {
+    const nav = document.querySelector<HTMLElement>(".topbar nav");
+    if (!nav) return;
+    const linksOf = () => [...nav.querySelectorAll<HTMLElement>(".nav-link")];
+    const fit = (revealActive: boolean) => {
+      const links = linksOf();
+      links.forEach((link) => {
+        link.style.visibility = "";
+        link.style.marginLeft = "";
+      });
+      nav.style.removeProperty("width");
+      nav.style.removeProperty("max-width");
+      nav.style.removeProperty("margin-left");
+      if (window.innerWidth > 600) return;
+      const active = nav.querySelector<HTMLElement>(".nav-link.active") ?? links[0];
+      if (!active || !links.length) return;
+      if (revealActive) {
+        const navLeft = nav.getBoundingClientRect().left;
+        const activeRect = active.getBoundingClientRect();
+        if (activeRect.right <= 44 || activeRect.left > window.innerWidth - 44) {
+          nav.scrollLeft += activeRect.left - navLeft;
+        }
+      }
+      for (let pass = 0; pass < 4; pass++) {
+        let moved = false;
+        for (const link of links) {
+          const r = link.getBoundingClientRect();
+          const vis = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+          if (!(vis > 0 && vis < 44)) continue;
+          if (r.left < 0) {
+            nav.scrollLeft += Math.ceil(r.right);
+            moved = true;
+          } else if (r.left < window.innerWidth) {
+            link.style.marginLeft = `${Math.ceil(window.innerWidth - r.left)}px`;
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      for (const link of links) {
+        const r = link.getBoundingClientRect();
+        const vis = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+        if (vis > 0 && vis < 44) link.style.visibility = "hidden";
+      }
+    };
+    const align = () => fit(true);
+    const onScrollEnd = () => fit(false);
+    align();
+    void document.fonts?.ready.then(align);
+    nav.addEventListener("scrollend", onScrollEnd);
+    window.addEventListener("resize", align);
+    return () => {
+      nav.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("resize", align);
+    };
+  }, [route]);
 
   // A real button, not <a href="#main">: a fragment link would overwrite the hash used by the router (#/route).
   const skipToContent = () => mainRef.current?.focus();

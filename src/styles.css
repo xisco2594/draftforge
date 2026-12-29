@@ -1935,7 +1935,7 @@ ul.small,ul.small.muted,ul.muted{padding-left:var(--space-24)}
 }
 .app .topbar { overflow: visible; }
 .app .topbar nav { min-width: 0; max-width: 100%; width: 100%; overflow-x: auto; justify-self: stretch; }
-.app .topbar nav { display: flex; justify-content: flex-end; }
+.app .topbar nav { display: flex; justify-content: flex-start; }
 .app .topbar .nav { overflow: visible; flex-wrap: nowrap; width: max-content; margin-left: 0; }
 .setup-drawer:not([open]) .setup-body { display: none !important; }
 .app .top-band,
@@ -2546,11 +2546,12 @@ h2, h3, h4,
 .app:has(.setup-drawer[open]) .board-split,
 .app:has(.setup-drawer[open]) .next-action-bar,
 .app:has(.setup-drawer[open]) .picker-pane {
-  visibility: hidden !important;
+  visibility: visible !important;
 }
 .app:has(main[data-route="board"]) .board-workspace > .setup-drawer[open] {
   position: fixed !important;
-  top: 62vh !important;
+  top: auto !important;
+  bottom: 8px !important;
   left: 16px !important;
   right: 16px !important;
   width: auto !important;
@@ -2560,18 +2561,38 @@ h2, h3, h4,
   background: #0b1522 !important;
   visibility: visible !important;
 }
+.app:has(.setup-drawer[open]) .board-pane,
+.app:has(.setup-drawer[open]) .picker-pane {
+  max-height: 28vh !important;
+  overflow: auto !important;
+}
+.app:has(.setup-drawer[open]) .next-action-bar {
+  position: relative;
+  z-index: 31;
+}
+@media (max-width: 600px) {
+  .app:has(main[data-route="board"]) .board-workspace > .setup-drawer[open] {
+    top: auto !important;
+    bottom: 8px !important;
+    max-height: 36vh !important;
+  }
+  .app:has(.setup-drawer[open]) .picker-pane {
+    visibility: hidden !important;
+  }
+}
 .app:has(.setup-drawer[open]) .board-workspace::before {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 96px;
-  bottom: 0;
-  background: #010a13;
-  z-index: 25;
-  pointer-events: none;
+  content: none;
 }
 .app .topbar { background: #010a13 !important; border-bottom-color: #1c2836 !important; }
+.app:has(main[data-route="data"]) {
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow: hidden !important;
+}
+.app:has(main[data-route="data"]) main[data-route="data"] {
+  overflow: auto !important;
+  min-height: 0 !important;
+}
 .app .topbar::after { opacity: 0.2 !important; }
 .app .brand h1 { color: #6a7582 !important; font-weight: 500 !important; }
 .app .brand-tagline, .app .brand p { color: #5a6572 !important; }
@@ -2664,6 +2685,23 @@ h2, h3, h4,
 }
 .board-pane .order-phase { gap: 8px; }
 .board-pane .order-chips { margin-left: 8px; }
+.board-pane .order-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.board-pane .order-chip {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+.board-pane .order-chip .order-action,
+.board-pane .order-chip .order-side {
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
 .board-pane .order-strip { margin-bottom: 8px; }
 .board-pane .games .game-card .slot.slot-ban {
   min-height: 48px !important;
@@ -2758,8 +2796,10 @@ h2, h3, h4,
   html body .app .top-band .prep-step {
     width: 44px !important;
     min-width: 44px !important;
+    max-width: none !important;
     height: 44px !important;
     min-height: 44px !important;
+    flex: 0 0 44px !important;
   }
   html body .app .top-band .prep-path {
     overflow-x: auto !important;
@@ -2768,8 +2808,8 @@ h2, h3, h4,
     max-width: 100% !important;
   }
   html body .app:has(main[data-route="board"]) .top-band {
-    padding-right: 8px !important;
-    padding-left: 8px !important;
+    padding-right: 4px !important;
+    padding-left: 4px !important;
   }
   html body .app .top-band .context {
     width: 100% !important;
@@ -2907,6 +2947,11 @@ h2, h3, h4,
   html body .app .topbar nav {
     max-width: 100% !important;
     overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+  }
+  html body .app .topbar .nav-link {
+    scroll-snap-align: start;
+    flex: 0 0 auto !important;
   }
   .app:has(main[data-route="board"]) .board-pane {
     overflow: auto !important;
@@ -2983,6 +3028,13 @@ h2, h3, h4,
   }
 }
 @media (max-width: 600px) {
+  html body .app .topbar .nav {
+    padding-right: 48px !important;
+  }
+  html body .app .top-band {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
   html body .app .top-band .context > span,
   html body .app .top-band .context span:not(.badge),
   html body .app .top-band .context strong {
