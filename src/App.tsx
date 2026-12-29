@@ -172,15 +172,15 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
             {state.series.config.format.toUpperCase()} - Fearless {state.series.config.fearlessMode} - Game {game.gameNumber}: <strong>{blueTeam.name}</strong> (Blue) vs <strong>{redTeam.name}</strong> (Red) - {seriesScoreLine(state)}
           </span>
         </div>
-        {state.notice && (
-          <div className={`notice notice-${state.notice.kind}`} role={state.notice.kind === "error" ? "alert" : "status"}>
-            <span>{state.notice.text}</span>
-            <button type="button" className="btn btn-small" onClick={() => dispatch({ type: "notice", notice: null })}>
-              Dismiss
-            </button>
-          </div>
-        )}
       </div>
+      {state.notice && (
+        <div className={`notice notice-${state.notice.kind}`} role={state.notice.kind === "error" ? "alert" : "status"}>
+          <span>{state.notice.text}</span>
+          <button type="button" className="btn btn-small" onClick={() => dispatch({ type: "notice", notice: null })}>
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="route-announcer">
         {announcement}
       </div>
