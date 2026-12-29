@@ -51,7 +51,7 @@ function PrepPath({ route }: { route: RouteId }) {
           const body = (
             <>
               <span className="prep-n"><span className="prep-num">{step.n}</span></span>
-              <span>{step.label}</span>
+              <span className="prep-label">{step.label}</span>
               {active && <span className="prep-now">Current</span>}
             </>
           );

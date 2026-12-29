@@ -41,11 +41,11 @@ export function seriesSetupDefaults(state: AppState) {
 }
 
 /** The form keeps local draft state, so it is remounted (and re-initialised from the store) whenever the series, teams or dataset change. */
-function seriesSetupKey(state: AppState): string {
+export function seriesSetupKey(state: AppState): string {
   return [state.seriesCounter, state.series.seriesId, state.dataset.label, state.ourTeamId, state.rivalTeamId].join("|");
 }
 
-function SeriesSetup() {
+export function SeriesSetup() {
   const { state, dispatch } = useStore();
   const ds = state.dataset;
   const init = seriesSetupDefaults(state);
