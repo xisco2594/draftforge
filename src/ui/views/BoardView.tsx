@@ -62,7 +62,7 @@ function SeriesSetup() {
     <details className="setup-drawer">
       <summary className="setup-summary">
         <span className="setup-summary-main">
-          <strong className="setup-title">Series setup</strong>
+          <strong className="setup-title">Series setup</strong><Badge tone={ds.kind === "synthetic" ? "cyan" : "amber"}>{ds.kind === "synthetic" ? "synthetic" : "imported"}</Badge>
           <span className="setup-pill">{state.series.config.format.toUpperCase()}</span>
           <span className="setup-pill">Fearless {state.series.config.fearlessMode}</span>
           <span className="setup-pill">Patch {state.series.patch}</span>
