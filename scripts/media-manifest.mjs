@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Pins every file under docs/screens and docs/demo in docs/media-manifest.json (sha256 + size).
+ * Pins every file under docs/screens, docs/screenshots and docs/demo in docs/media-manifest.json (sha256 + size).
  * Usage: node scripts/media-manifest.mjs           check only (exit 1 on any difference)
  *        node scripts/media-manifest.mjs --write   rewrite the manifest AFTER you have looked at the media
  * Pinning is change control, not content recognition: a human must confirm that the media shows only the synthetic pack.

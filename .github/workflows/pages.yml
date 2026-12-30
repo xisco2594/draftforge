@@ -1,6 +1,10 @@
 name: Deploy to GitHub Pages (manual)
 
-# Manual only: the repository is private and nothing is deployed automatically.
+# Manual only: nothing is deployed automatically. GitHub Pages is enabled
+# (source: GitHub Actions). The live site for main is
+# https://xisco2594.github.io/draftforge/ (lowercase path).
+# The 21 Dec 2026 run failed because Pages was not enabled then
+# (configure-pages: Get Pages site failed, HTTP 404).
 on:
   workflow_dispatch:
 

@@ -121,7 +121,7 @@ export function renderChampionGlyphSvg(
     `<polygon points="${hexPointsString()}" fill="${colors.primary}" stroke="${colors.accent}" stroke-width="2" stroke-linejoin="round"/>`,
     `<g color="${colors.accent}">${buildInnerLines(seed)}</g>`,
     buildRoleEmblem(champion.primaryRole, colors.accent),
-    `<text x="32" y="30" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" fill="${colors.accent}">${monogram}</text>`,
+    `<text class="glyph-art" aria-hidden="true" x="32" y="30" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" fill="${colors.accent}">${escapeXml(monogram)}</text>`,
     `</svg>`,
   ].join("");
 }

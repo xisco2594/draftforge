@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { currentTeams, seriesScoreLine } from "./app/selectors.ts";
+import { getNextSlot, getSeriesScore } from "./engine/fearless.ts";
 import type { AppState } from "./app/state.ts";
 import { Badge, LegalFooter } from "./ui/kit.tsx";
 import { ROUTES, StoreProvider, useHashRoute, useStore, type RouteId } from "./ui/store.tsx";
@@ -10,6 +11,68 @@ import { PoolView } from "./ui/views/PoolView.tsx";
 import { ReportView } from "./ui/views/ReportView.tsx";
 import { TendencyView } from "./ui/views/TendencyView.tsx";
 import { WhatIfView } from "./ui/views/WhatIfView.tsx";
+
+const PREP_STEPS = [
+  { n: 1, href: "#/board", label: "Create a series" },
+  { n: 2, href: "#/board", label: "Ban & pick" },
+  { n: 3, href: null, label: "Undo" },
+  { n: 4, href: "#/board", label: "Finish Game 1 and record the winner" },
+  { n: 5, href: "#/board", label: "Fearless locks - Game 2" },
+  { n: 6, href: "#/tendencies", label: "Trends & evidence" },
+  { n: 7, href: "#/whatif", label: "Simulate a ban" },
+  { n: 8, href: "#/report", label: "Export report" },
+] as const;
+
+/** Which prep-path step is current. Finished series are handled first; later games depend on Fearless mode. */
+export function currentPrepStep(route: RouteId, state: AppState): number {
+  if (route === "tendencies") return 6;
+  if (route === "whatif") return 7;
+  if (route === "report") return 8;
+  if (route !== "board") return 0;
+  const score = getSeriesScore(state.series);
+  if (score.finished) return 8;
+  const game = state.series.games[state.series.currentGameIndex];
+  const next = getNextSlot(state.series);
+  if (!next && game?.winnerSide === undefined) return 4;
+  if (state.series.currentGameIndex === 0) return (game?.actions.length ?? 0) === 0 ? 1 : 2;
+  if (state.series.config.fearlessMode === "off") return 2;
+  return 5;
+}
+
+function PrepPath({ route }: { route: RouteId }) {
+  const { state } = useStore();
+  const current = currentPrepStep(route, state);
+  return (
+    <nav className="prep-path" aria-label="Prep path">
+      <ol>
+        {PREP_STEPS.map((step) => {
+          const active = step.n === current;
+          const className = active ? "prep-step active" : "prep-step";
+          const body = (
+            <>
+              <span className="prep-n"><span className="prep-num">{step.n}</span></span>
+              <span className="prep-label">{step.label}</span>
+              {active && <span className="prep-now">Current</span>}
+            </>
+          );
+          return (
+            <li key={step.n}>
+              {step.href ? (
+                <a href={step.href} className={className} aria-current={active ? "step" : undefined}>
+                  {body}
+                </a>
+              ) : (
+                <span className={className} aria-current={active ? "step" : undefined}>
+                  {body}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
 
 function ActiveView({ route }: { route: RouteId }) {
   switch (route) {
@@ -73,6 +136,64 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
     if (!pointerNav.current) mainRef.current?.focus({ preventScroll: true });
   }, [routeLabel]);
 
+  // A scrolled nav link still intersects the viewport, so a sliver under 44px fails the mobile tap target.
+  useLayoutEffect(() => {
+    const nav = document.querySelector<HTMLElement>(".topbar nav");
+    if (!nav) return;
+    const linksOf = () => [...nav.querySelectorAll<HTMLElement>(".nav-link")];
+    const fit = (revealActive: boolean) => {
+      const links = linksOf();
+      links.forEach((link) => {
+        link.style.visibility = "";
+        link.style.marginLeft = "";
+      });
+      nav.style.removeProperty("width");
+      nav.style.removeProperty("max-width");
+      nav.style.removeProperty("margin-left");
+      if (window.innerWidth > 600) return;
+      const active = nav.querySelector<HTMLElement>(".nav-link.active") ?? links[0];
+      if (!active || !links.length) return;
+      if (revealActive) {
+        const navLeft = nav.getBoundingClientRect().left;
+        const activeRect = active.getBoundingClientRect();
+        if (activeRect.right <= 44 || activeRect.left > window.innerWidth - 44) {
+          nav.scrollLeft += activeRect.left - navLeft;
+        }
+      }
+      for (let pass = 0; pass < 4; pass++) {
+        let moved = false;
+        for (const link of links) {
+          const r = link.getBoundingClientRect();
+          const vis = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+          if (!(vis > 0 && vis < 44)) continue;
+          if (r.left < 0) {
+            nav.scrollLeft += Math.ceil(r.right);
+            moved = true;
+          } else if (r.left < window.innerWidth) {
+            link.style.marginLeft = `${Math.ceil(window.innerWidth - r.left)}px`;
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      for (const link of links) {
+        const r = link.getBoundingClientRect();
+        const vis = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+        if (vis > 0 && vis < 44) link.style.visibility = "hidden";
+      }
+    };
+    const align = () => fit(true);
+    const onScrollEnd = () => fit(false);
+    align();
+    void document.fonts?.ready.then(align);
+    nav.addEventListener("scrollend", onScrollEnd);
+    window.addEventListener("resize", align);
+    return () => {
+      nav.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("resize", align);
+    };
+  }, [route]);
+
   // A real button, not <a href="#main">: a fragment link would overwrite the hash used by the router (#/route).
   const skipToContent = () => mainRef.current?.focus();
 
@@ -84,9 +205,9 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          <div>
+          <div className="brand-copy">
             <h1>DraftForge</h1>
-            <p>Fearless draft series planner. Evidence first: every number carries its n.</p>
+            <p className="brand-tagline">Fearless draft series planner. Evidence first: every number carries its n.</p>
           </div>
         </div>
         <nav aria-label="Views">
@@ -101,11 +222,14 @@ function Shell({ routeOverride }: { routeOverride?: RouteId }) {
           </ul>
         </nav>
       </header>
-      <div className="context">
-        <Badge tone={state.dataset.kind === "synthetic" ? "cyan" : "amber"}>{state.dataset.kind === "synthetic" ? "synthetic data" : "imported data"}</Badge>
-        <span>
-          {state.series.config.format.toUpperCase()} - Fearless {state.series.config.fearlessMode} - Game {game.gameNumber}: <strong>{blueTeam.name}</strong> (Blue) vs <strong>{redTeam.name}</strong> (Red) - {seriesScoreLine(state)}
-        </span>
+      <div className="top-band">
+        <PrepPath route={route} />
+        <div className="context">
+          <Badge tone={state.dataset.kind === "synthetic" ? "cyan" : "amber"}>{state.dataset.kind === "synthetic" ? "synthetic data" : "imported data"}</Badge>
+          <span>
+            {state.series.config.format.toUpperCase()} - Fearless {state.series.config.fearlessMode} - Game {game.gameNumber}: <strong>{blueTeam.name}</strong> (Blue) vs <strong>{redTeam.name}</strong> (Red) - {seriesScoreLine(state)}
+          </span>
+        </div>
       </div>
       {state.notice && (
         <div className={`notice notice-${state.notice.kind}`} role={state.notice.kind === "error" ? "alert" : "status"}>

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { App } from "../src/App.tsx";
 import { datasetToDfV1Csv, datasetToDfV1Json, parseDfV1 } from "../src/io/dfv1.ts";
 import { csvEscape, csvUnneutralize, parseCsv } from "../src/io/csv.ts";
 import { buildReportModel, reportToHtml } from "../src/report/matchPrep.ts";
@@ -56,6 +58,39 @@ describe("hostile imported text cannot become markup", () => {
     expect(text.includes(EVIL_TEAM)).toBe(true);
     expect(text.includes(EVIL_CHAMP)).toBe(true);
     expect(html).not.toContain("<script>alert(1)");
+  });
+
+  it("rendered Match-Prep preview keeps hostile imported names as text and is a named region", () => {
+    const base = JSON.parse(datasetToDfV1Json(dataset, 6));
+    const row = base.rows.find((r: { action: string }) => r.action === "pick");
+    const team = (row.side === "blue" ? row.blue_team : row.red_team) as string;
+    const champ = row.champion as string;
+    const EVIL_TEAM = `Team ${EVIL}`;
+    const EVIL_CHAMP = `Champ ${EVIL}`;
+    for (const r of base.rows) {
+      if (r.blue_team === team) r.blue_team = EVIL_TEAM;
+      if (r.red_team === team) r.red_team = EVIL_TEAM;
+      if (r.champion === champ) r.champion = EVIL_CHAMP;
+    }
+    for (const c of base.champions ?? []) if (c.name === champ) c.name = EVIL_CHAMP;
+    const res = parseDfV1(JSON.stringify(base), { fearlessMode: "shared" });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const evilTeamId = [...res.dataset.roster.teamsById.values()].find((t) => t.name === EVIL_TEAM)!.id;
+    const evilChampId = [...res.dataset.roster.championsById.values()].find((c) => c.name === EVIL_CHAMP)!.id;
+    const start = createInitialState(res.dataset);
+    const state = { ...start, rivalTeamId: evilTeamId, ourTeamId: start.ourTeamId === evilTeamId ? start.rivalTeamId : start.ourTeamId, whatIfChampionId: evilChampId };
+    const markup = renderToStaticMarkup(<App initialState={state} route="report" />);
+    const parsed = new DOMParser().parseFromString(markup, "text/html");
+    const preview = parsed.querySelector('[data-testid="report-preview"]');
+    expect(preview).toBeTruthy();
+    expect(preview?.getAttribute("role")).toBe("region");
+    expect(preview?.getAttribute("aria-label")).toBe("Report preview");
+    expect(offenders(preview!)).toEqual([]);
+    const text = preview?.textContent ?? "";
+    expect(text.includes(EVIL_TEAM)).toBe(true);
+    expect(text.includes(EVIL_CHAMP)).toBe(true);
+    expect(markup).not.toContain("<script>alert(1)");
   });
 });
 

@@ -1,5 +1,9 @@
 # DraftForge
 
+**Live demo:** [https://xisco2594.github.io/draftforge/](https://xisco2594.github.io/draftforge/) (lowercase path; `/DraftForge/` returns 404).
+
+**Feature map:** [docs/feature-map.md](docs/feature-map.md) is the demo-recording script: the main flows, literal labels, and click paths. Update it in the same pull request that changes a feature.
+
 **DraftForge** turns a Best-of-3 / Best-of-5 **Fearless Draft** series into one evidence-backed plan: it tracks which champions each team has burned across games, measures remaining comfort pool pressure per role, surfaces opponent tendencies with sample sizes (`n`) and 95% Wilson confidence intervals, and simulates *"What if I ban X in Game 1?"* scenarios.
 
 ## Synthetic-First & GRID Data Guard
@@ -49,7 +53,7 @@ CSV header: `series_id,game_no,patch,blue_team,red_team,winner_side,order,side,a
 ### Guards (anti-copyright, GRID data)
 
 - `npm run check:guards` = `scripts/ip-scan.mjs` + `scripts/data-guard.mjs` (deny-lists and patterns in `scripts/guard-rules.mjs`).
-- **`ip-scan`** walks the working tree (tracked or not; it skips `node_modules`, `.git`, `.vite`, `coverage` and the git-ignored local GRID folders) and fails on: raster images outside `docs/screens/`; video/audio outside `docs/demo/`; static SVG files; inline SVG markup, `data:image` URIs and image `url()` references in scanned text files; real Riot champion names, professional player handles and team names from a fixed deny-list in scanned text files; `*grid*.json|jsonl|csv` files anywhere outside the git-ignored local folders; text files over 2 MB (no silent skipping); and any media under `docs/screens` or `docs/demo` that is not pinned by SHA-256 in `docs/media-manifest.json` (or whose hash changed).
+- **`ip-scan`** walks the working tree (tracked or not; it skips `node_modules`, `.git`, `.vite`, `coverage` and the git-ignored local GRID folders) and fails on: raster images outside `docs/screens/` and `docs/screenshots/`; video/audio outside `docs/demo/`; static SVG files; inline SVG markup, `data:image` URIs and image `url()` references in scanned text files; real Riot champion names, professional player handles and team names from a fixed deny-list in scanned text files; `*grid*.json|jsonl|csv` files anywhere outside the git-ignored local folders; text files over 2 MB (no silent skipping); and any media under `docs/screens`, `docs/screenshots` or `docs/demo` that is not pinned by SHA-256 in `docs/media-manifest.json` (or whose hash changed).
   - What it does **not** do: it scans only the text extensions listed in `TEXT_EXT` (binary files other than the media types above are not inspected); it does not read the text of `dist/` (build output, whose bundle legitimately contains generated SVG markup; the file-type checks still apply there); and the name check is an exact-word deny-list, so a real name that is not on the list passes.
   - Exemptions, all of them: `src/synth/glyph.ts` may contain SVG markup (it generates the glyphs) but is checked for everything else; `scripts/guard-rules.mjs`, `tests/guards.test.ts` and `tests/synth.test.ts` skip only the real-name check (the first holds the deny-list, the other two must quote names to test the guard). The scanners, their other scripts and all other tests are scanned like any other file, and `tests/guards.test.ts` asserts both the exemptions and their limits.
 - **`data-guard`** looks only at what git tracks or would track (tracked plus untracked-and-not-ignored files; ignored files are not read, but a force-added one is tracked and is caught) and fails on: anything under `data/grid/`, `grid-data/`, `.local-data/`; the extensions `.zst .jsonl .parquet .sqlite .duckdb`; file names matching `*grid*.json`, `*grid*.jsonl`, `*grid*.csv` (also ndjson/tsv and compressed variants, any depth, any case); data files (`.json .jsonl .ndjson .csv .tsv`) that contain forbidden fields (account / Riot / GRID identifiers), GRID API markers or real champion/player/team names; and data files over 1 MiB. The only data files it does not inspect are the root `package.json`, `package-lock.json` and `tsconfig.json` (project configuration). Exit codes: 0 clean, 1 violation, 2 git failure.
@@ -89,7 +93,7 @@ git check-ignore -v data/grid/sample.json
 
 ## Screenshots
 
-All screenshots use the synthetic pack and are produced from the built app by `node scripts/capture-demo.mjs` (reproducible `?demo=` scenarios, see `src/app/demo.ts`). They are pinned by hash in `docs/media-manifest.json`.
+All screenshots use the synthetic pack and are produced from the built app by `node scripts/capture-demo.mjs` (reproducible `?demo=` scenarios, see `src/app/demo.ts`). Judge before/after captures live in `docs/screenshots/before` and `docs/screenshots/after`. Hextech restyle captures live in `docs/screenshots/lol-before` and `docs/screenshots/lol-after`. They are pinned by hash in `docs/media-manifest.json`.
 
 | | |
 |---|---|
@@ -107,7 +111,7 @@ A silent, captioned walkthrough (about 80 seconds, 1920x1080, synthetic data onl
 ## Continuous integration
 
 - `.github/workflows/ci.yml`: on every push and pull request, Node 22, `npm ci`, `npx tsc --noEmit`, `npm test`, `npm run check:guards`, `npm run build`, `npm run smoke` (headless Chrome, required), plus `npm run eval:edge` (informational).
-- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). The repository is private and this project never deploys automatically; run it deliberately if you want a Pages build. The build uses `base: './'`, so it works from a repository sub-path.
+- `.github/workflows/pages.yml`: **manual only** (`workflow_dispatch`). GitHub Pages is enabled with source **GitHub Actions**. `main` is live at [https://xisco2594.github.io/draftforge/](https://xisco2594.github.io/draftforge/). The 21 Dec 2026 deploy failed because Pages was not enabled then (`Get Pages site failed`, HTTP 404). The build uses `base: './'`, so it works from a repository sub-path.
 - Check the latest runs with `gh run list -R xisco2594/draftforge`.
 
 ## Hackathon compliance

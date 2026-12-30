@@ -40,6 +40,202 @@
     "docs/screens/whatif-insufficient.png": {
       "sha256": "d8766d533fbdc90456888efb4212df57c443be5f0b134b4aac2c5d82b6e77a59",
       "bytes": 99924
+    },
+    "docs/screenshots/after/01-series-board.png": {
+      "sha256": "9e866d3f2335f1c3b13d3510837c32a911f344361768dc3137ac407d1daecb90",
+      "bytes": 272435
+    },
+    "docs/screenshots/after/02-ban-pick.png": {
+      "sha256": "6eb7b50a4395e908c09b9471338423e565ee93b686a246d78ead886fc4703b29",
+      "bytes": 282895
+    },
+    "docs/screenshots/after/03-fearless-locks.png": {
+      "sha256": "feb3808542da3dcaefbe3b3ed97f087d375564b388340656bb1189e7eb2f3ae8",
+      "bytes": 340674
+    },
+    "docs/screenshots/after/04-trends-evidence.png": {
+      "sha256": "c47fad15c4d98c45076f1af960e61cb05ad35d063932b6617ae57cd7f7d3733c",
+      "bytes": 163586
+    },
+    "docs/screenshots/after/05-whatif.png": {
+      "sha256": "8960c57c2b3b9d0d8c1dc08ecff1fe37b56d51b46fe8a4649ab7781edcbac9c1",
+      "bytes": 193113
+    },
+    "docs/screenshots/after/06-match-prep-report.png": {
+      "sha256": "c77dbbba09d398ba804d50f233de186c5f10fbc9772184d1418e89912beadd92",
+      "bytes": 215012
+    },
+    "docs/screenshots/after/07-empty-error.png": {
+      "sha256": "16ea67009eef64e2ddb5e8bacec2f2100d20b33f7d6f4e5ab3aa8b3a8d992b8b",
+      "bytes": 163119
+    },
+    "docs/screenshots/before/01-series-board.png": {
+      "sha256": "bf16a94137da2be1aee9f5762570bde66b20fd16089623b9c82bc4c4433ac341",
+      "bytes": 224765
+    },
+    "docs/screenshots/before/02-ban-pick.png": {
+      "sha256": "e03b0b62fc212169a1ee2344757e014222b4f3b033565f028b3b6aad5065074d",
+      "bytes": 238448
+    },
+    "docs/screenshots/before/03-fearless-locks.png": {
+      "sha256": "615327d75f77cfbdef0c08e7c6b274c3a76dfe4cea5bbce8886283fa3f485251",
+      "bytes": 306363
+    },
+    "docs/screenshots/before/04-trends-evidence.png": {
+      "sha256": "552268b62f609c60fee5ba77fe108cd5f190a64348858c5fea074342d98c4fbc",
+      "bytes": 336827
+    },
+    "docs/screenshots/before/05-whatif.png": {
+      "sha256": "878d5f648e6b34e8fe8b59ab847e33f1dd65eb9d09c32db6d33c8275ed39c1db",
+      "bytes": 187269
+    },
+    "docs/screenshots/before/06-match-prep-report.png": {
+      "sha256": "432beb3723b825b0b7ba2f1a47332e2255ef951fd987f2eb95963d327b854801",
+      "bytes": 187362
+    },
+    "docs/screenshots/before/07-empty-error.png": {
+      "sha256": "ec65da85dfce5d5e0953c5d86d19cf1a6f98d07ab382a79bd4ab6e3c7e2d9d13",
+      "bytes": 155347
+    },
+    "docs/screenshots/lol-after/01-series-board.png": {
+      "sha256": "15e95e2907adfe005d5a51c14fd1d2876bf3cc1e54324cc4af0ce1d9bec110b3",
+      "bytes": 317242
+    },
+    "docs/screenshots/lol-after/02-ban-pick.png": {
+      "sha256": "6b800a990e7d999288e44afa439d4bcdd848611895b787d3fd58beb68a151521",
+      "bytes": 332648
+    },
+    "docs/screenshots/lol-after/03-fearless-locks.png": {
+      "sha256": "3ebdc7e93e111a45bef6997694f4e3365265c442037188caa0309cdc30abf949",
+      "bytes": 385437
+    },
+    "docs/screenshots/lol-after/04-trends-evidence.png": {
+      "sha256": "d8f48fd57d139f47f9d8b6405f1a1f45e61177d5e0bf38123bfde4778dc3733d",
+      "bytes": 246339
+    },
+    "docs/screenshots/lol-after/05-whatif.png": {
+      "sha256": "8053438ddeeab461a98589feb940bca79e7efd5cc200575f5cd652247b4fcf07",
+      "bytes": 298045
+    },
+    "docs/screenshots/lol-after/06-match-prep-report.png": {
+      "sha256": "63b49aac9912fb57631a9528311f034ba24bfde997958d2c1a7cb506dc658c87",
+      "bytes": 317711
+    },
+    "docs/screenshots/lol-after/07-empty-error.png": {
+      "sha256": "10d972d6012b3046c0eae5dfe5d1fb06b2bb799bedb0a570037d52133faec457",
+      "bytes": 242692
+    },
+    "docs/screenshots/lol-aire/1920/01-series-board.png": {
+      "sha256": "d07ed06b00fd0ebcb7c946403e1ed86d01c833a544a1d7f285120e3e72019952",
+      "bytes": 338218
+    },
+    "docs/screenshots/lol-aire/1920/02-ban-pick.png": {
+      "sha256": "76b82c0553bba5aeee1cf086d3ebedee29200825147f25fe3511c6b9d9acfafc",
+      "bytes": 354414
+    },
+    "docs/screenshots/lol-aire/1920/03-fearless-locks.png": {
+      "sha256": "8b12a8424259853b99592685955420a03b2830bc69497188660b96439ee3cebd",
+      "bytes": 390210
+    },
+    "docs/screenshots/lol-aire/1920/04-trends-evidence.png": {
+      "sha256": "efc9c923cff16034ff3d7f50cfe5111b73b20a3188f45145107b4f33091f89a4",
+      "bytes": 265491
+    },
+    "docs/screenshots/lol-aire/1920/05-whatif.png": {
+      "sha256": "816b678a5e4b87d11c45f5614d06a5887374745488191120e2ddf92f9fbac352",
+      "bytes": 309680
+    },
+    "docs/screenshots/lol-aire/1920/06-match-prep-report.png": {
+      "sha256": "49402766fd22e6c45bbd365dbcde612a11492602caa391f3ce88748ed272d767",
+      "bytes": 326641
+    },
+    "docs/screenshots/lol-aire/1920/07-empty-error.png": {
+      "sha256": "07ca76ae3626264fb0843bcc29ceddf1d350bf2751559a251e5768e6243d5596",
+      "bytes": 250780
+    },
+    "docs/screenshots/lol-aire/393/01-series-board.png": {
+      "sha256": "02fdaeaf07e3340c59ce5cfd38448d3b8b4e0cb5698bea4077e5b27e7c307e05",
+      "bytes": 92352
+    },
+    "docs/screenshots/lol-aire/393/02-ban-pick.png": {
+      "sha256": "9c9e578904d8982814d036f9fa1b85171a634edb9cac03fff9781ee84cd5445a",
+      "bytes": 93360
+    },
+    "docs/screenshots/lol-aire/393/03-fearless-locks.png": {
+      "sha256": "86ec7b1235c474bee9ef170e29acd5b2aaf50372aad85fc70b897f7a71206018",
+      "bytes": 91829
+    },
+    "docs/screenshots/lol-aire/393/04-trends-evidence.png": {
+      "sha256": "f7bf31aaf09fcda65f6cd01ee46eebb93f66fe6c49ae7fd0f86b2c459a378b78",
+      "bytes": 93338
+    },
+    "docs/screenshots/lol-aire/393/05-whatif.png": {
+      "sha256": "7ad9cae4ed723dac913e807dfb7b88ac94896400a7fc76a24aab9277a1faa94d",
+      "bytes": 109475
+    },
+    "docs/screenshots/lol-aire/393/06-match-prep-report.png": {
+      "sha256": "b117c61643e8246a7e8eb25857a7856e2d80c549967afd61db2fef0132cf1842",
+      "bytes": 104578
+    },
+    "docs/screenshots/lol-aire/393/07-empty-error.png": {
+      "sha256": "ec11835b6f6eefa549c08a4b04ee5ac0d7ee7af41e01df736d29595cd2136d69",
+      "bytes": 107041
+    },
+    "docs/screenshots/lol-aire/768/01-series-board.png": {
+      "sha256": "53d2d46a5a68c8d2a699b07efa93eb4c6e03e81a2a6b9ab3e199dad47b31411d",
+      "bytes": 157979
+    },
+    "docs/screenshots/lol-aire/768/02-ban-pick.png": {
+      "sha256": "4e9f46a2f2fb84634a6954d15b9c93245771d71ba770ce15afa7715c816500b4",
+      "bytes": 162777
+    },
+    "docs/screenshots/lol-aire/768/03-fearless-locks.png": {
+      "sha256": "384fbce69d651d648fc6f4e510f6b69029b7757a66fc9448dd139237dc57740c",
+      "bytes": 162067
+    },
+    "docs/screenshots/lol-aire/768/04-trends-evidence.png": {
+      "sha256": "04dcc00acbe07b1bf34ed558d92c2089e6ce26e7c1ea521ea8666872f3406a0c",
+      "bytes": 164173
+    },
+    "docs/screenshots/lol-aire/768/05-whatif.png": {
+      "sha256": "870e8a491672aaf07a0b1774c6ffb4d50abfd9a1f317ffb5e3d603cd4a8b6bcf",
+      "bytes": 186860
+    },
+    "docs/screenshots/lol-aire/768/06-match-prep-report.png": {
+      "sha256": "c48c0afbaaa67b5fd50be8e190b02a0cdee75ae6e825d99da84dc24c4ac0ff00",
+      "bytes": 181579
+    },
+    "docs/screenshots/lol-aire/768/07-empty-error.png": {
+      "sha256": "172e7e4507b2f5536e8878a19a8bdbc0f17f0ce65caf4e2877b139affb3aa86b",
+      "bytes": 173639
+    },
+    "docs/screenshots/lol-before/01-series-board.png": {
+      "sha256": "9e866d3f2335f1c3b13d3510837c32a911f344361768dc3137ac407d1daecb90",
+      "bytes": 272435
+    },
+    "docs/screenshots/lol-before/02-ban-pick.png": {
+      "sha256": "6eb7b50a4395e908c09b9471338423e565ee93b686a246d78ead886fc4703b29",
+      "bytes": 282895
+    },
+    "docs/screenshots/lol-before/03-fearless-locks.png": {
+      "sha256": "feb3808542da3dcaefbe3b3ed97f087d375564b388340656bb1189e7eb2f3ae8",
+      "bytes": 340674
+    },
+    "docs/screenshots/lol-before/04-trends-evidence.png": {
+      "sha256": "c47fad15c4d98c45076f1af960e61cb05ad35d063932b6617ae57cd7f7d3733c",
+      "bytes": 163586
+    },
+    "docs/screenshots/lol-before/05-whatif.png": {
+      "sha256": "8960c57c2b3b9d0d8c1dc08ecff1fe37b56d51b46fe8a4649ab7781edcbac9c1",
+      "bytes": 193113
+    },
+    "docs/screenshots/lol-before/06-match-prep-report.png": {
+      "sha256": "1bf109ace02446f3f3092e72794ac52361da94afb3683dd560b0d2fb7ec1719c",
+      "bytes": 214901
+    },
+    "docs/screenshots/lol-before/07-empty-error.png": {
+      "sha256": "16ea67009eef64e2ddb5e8bacec2f2100d20b33f7d6f4e5ab3aa8b3a8d992b8b",
+      "bytes": 163119
     }
   }
 }

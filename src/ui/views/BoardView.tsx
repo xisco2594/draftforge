@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { championViews, currentTeams, seriesScoreLine, poolReports } from "../../app/selectors.ts";
 import { championName, teamName } from "../../app/dataset.ts";
-import { getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
+import { getNextSlot, getSeriesScore, maxGamesForFormat } from "../../engine/fearless.ts";
 import { ROLES, type FearlessMode, type GameDraftState, type Role, type SeriesFormat, type Side } from "../../engine/types.ts";
 import type { AppState } from "../../app/state.ts";
 import { parseSavedSeries, serializeSeries } from "../../io/seriesFile.ts";
@@ -41,11 +41,11 @@ export function seriesSetupDefaults(state: AppState) {
 }
 
 /** The form keeps local draft state, so it is remounted (and re-initialised from the store) whenever the series, teams or dataset change. */
-function seriesSetupKey(state: AppState): string {
+export function seriesSetupKey(state: AppState): string {
   return [state.seriesCounter, state.series.seriesId, state.dataset.label, state.ourTeamId, state.rivalTeamId].join("|");
 }
 
-function SeriesSetup() {
+export function SeriesSetup() {
   const { state, dispatch } = useStore();
   const ds = state.dataset;
   const init = seriesSetupDefaults(state);
@@ -161,17 +161,20 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
   const ds = state.dataset;
   const isCurrent = index === state.series.currentGameIndex;
   const slots = state.series.config.draftOrder;
+  const nextSlot = getNextSlot(state.series);
   const sideBlock = (side: Side) => {
     const teamId = side === "blue" ? game.blueTeamId : game.redTeamId;
     const bans = game.actions.filter((a) => a.side === side && a.action === "ban");
     const picks = game.actions.filter((a) => a.side === side && a.action === "pick");
     const banSlots = slots.filter((s) => s.side === side && s.action === "ban").length;
     const pickSlots = slots.filter((s) => s.side === side && s.action === "pick").length;
-    const cell = (a: { championId: string } | undefined, key: string, extra?: string) => {
+    const cell = (a: { championId: string } | undefined, key: string, extra: string | undefined, slotIndex: number, action: "ban" | "pick") => {
       const champ = a ? ds.roster.championsById.get(a.championId) : undefined;
+      const filledCount = action === "ban" ? bans.length : picks.length;
+      const isNext = Boolean(isCurrent && !champ && nextSlot && nextSlot.side === side && nextSlot.action === action && filledCount === slotIndex);
       return (
-        <li key={key} className={champ ? "slot filled" : "slot"} title={champ ? champ.name : "empty"}>
-          {champ ? <Glyph champion={champ} size={30} decorative /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
+        <li key={key} className={["slot", action === "ban" ? "slot-ban" : "slot-pick", champ ? "filled" : "", isNext ? "next" : ""].filter(Boolean).join(" ")} title={champ ? champ.name : "empty"}>
+          {champ ? <Glyph champion={champ} size={30} decorative className="slot-portrait" /> : <span className="slot-empty" role="img" aria-label="empty slot" />}
           {champ && <span className="slot-name">{champ.name}</span>}
           {extra && champ && <span className="slot-role">{extra}</span>}
         </li>
@@ -184,9 +187,13 @@ function GameCard({ game, index }: { game: GameDraftState; index: number }) {
           {game.winnerSide === side && <Badge tone="green">Winner</Badge>}
         </h4>
         <div className="slot-label">Bans</div>
-        <ul className="slots">{Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`))}</ul>
+        <ul className="slots" aria-label={`${side === "blue" ? "Blue" : "Red"} bans, Game ${game.gameNumber}`}>
+          {Array.from({ length: banSlots }, (_, i) => cell(bans[i], `b${i}`, undefined, i, "ban"))}
+        </ul>
         <div className="slot-label">Picks</div>
-        <ul className="slots">{Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role))}</ul>
+        <ul className="slots" aria-label={`${side === "blue" ? "Blue" : "Red"} picks, Game ${game.gameNumber}`}>
+          {Array.from({ length: pickSlots }, (_, i) => cell(picks[i], `p${i}`, picks[i]?.role, i, "pick"))}
+        </ul>
       </div>
     );
   };
@@ -255,6 +262,7 @@ function ChampionPicker() {
   const { state, dispatch } = useStore();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<Role | "all">("all");
+  const searchRef = useRef<HTMLInputElement>(null);
   const views = useMemo(() => championViews(state), [state]);
   const { nextSlot } = currentTeams(state);
   const q = query.trim().toLowerCase();
@@ -270,7 +278,7 @@ function ChampionPicker() {
       actions={<Badge tone={lockedCount > 0 ? "amber" : "grey"}>{lockedCount} Fearless-locked</Badge>}
     >
       <div className="picker-tools">
-        <input type="search" aria-label="Search champion" placeholder="Search champion..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input ref={searchRef} type="search" aria-label="Search champion" placeholder="Search champion..." value={query} onChange={(e) => setQuery(e.target.value)} />
         <fieldset className="role-pills" aria-label="Filter by role">
           <button type="button" className={role === "all" ? "role-pill active" : "role-pill"} aria-pressed={role === "all"} onClick={() => setRole("all")}>
             All
@@ -289,36 +297,54 @@ function ChampionPicker() {
           ))}
         </fieldset>
       </div>
-      <ul className="champ-grid">
-        {shown.map((v) => {
-          const disabled = v.status.kind !== "available";
-          const cls = ["champ", `role-${v.champion.primaryRole}`, v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].filter(Boolean).join(" ");
-          const lockText =
-            v.lockedFor.length === 2 ? "LOCKED (both)" : v.lockedFor[0] === "blue" ? "LOCKED (Blue)" : v.lockedFor[0] === "red" ? "LOCKED (Red)" : "";
-          return (
-            <li key={v.champion.id}>
-              <button
-                type="button"
-                className={cls}
-                disabled={disabled}
-                onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
-                title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
-              >
-                <Glyph champion={v.champion} size={36} decorative />
-                <span className="champ-name">{v.champion.name}</span>{" "}
-                <span className={`champ-meta role-tag-${v.champion.primaryRole}`}>{v.champion.primaryRole}</span>{" "}
-                {lockText && (
-                  <span className="lock-tag">
-                    {lockText}
-                    {v.pickedInGame ? ` G${v.pickedInGame}` : ""}
-                  </span>
-                )}
-                {v.status.kind === "used" && <span className="lock-tag used-tag">USED</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {shown.length === 0 ? (
+        <div className="empty-state" role="status">
+          <strong>No champions match.</strong>
+          <p>Clear the search or choose All to see the full champion pool, then continue the ban or pick.</p>
+          <button
+            type="button"
+            className="btn btn-small"
+            onClick={() => {
+              setQuery("");
+              setRole("all");
+              searchRef.current?.focus();
+            }}
+          >
+            Show all champions
+          </button>
+        </div>
+      ) : (
+        <ul className="champ-grid champion-list">
+          {shown.map((v) => {
+            const disabled = v.status.kind !== "available";
+            const cls = ["champ", `role-${v.champion.primaryRole}`, v.status.kind === "used" ? "is-used" : "", v.lockedFor.length > 0 ? "is-locked" : ""].filter(Boolean).join(" ");
+            const lockText =
+              v.lockedFor.length === 2 ? "LOCKED (both)" : v.lockedFor[0] === "blue" ? "LOCKED (Blue)" : v.lockedFor[0] === "red" ? "LOCKED (Red)" : "";
+            return (
+              <li key={v.champion.id}>
+                <button
+                  type="button"
+                  className={cls}
+                  disabled={disabled}
+                  onClick={() => dispatch({ type: "pick", championId: v.champion.id })}
+                  title={v.status.kind === "available" ? "Select" : "detail" in v.status ? v.status.detail : ""}
+                >
+                  <Glyph champion={v.champion} size={36} decorative />
+                  <span className="champ-name">{v.champion.name}</span>{" "}
+                  <span className={`champ-meta role-tag-${v.champion.primaryRole}`}>{v.champion.primaryRole}</span>{" "}
+                  {lockText && (
+                    <span className="lock-tag">
+                      {lockText}
+                      {v.pickedInGame ? ` G${v.pickedInGame}` : ""}
+                    </span>
+                  )}
+                  {v.status.kind === "used" && <span className="lock-tag used-tag">USED</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }
@@ -408,7 +434,7 @@ export function BoardView() {
   return (
     <div className="board-workspace">
       <SeriesSetup key={seriesSetupKey(state)} />
-      <div className="board-split">
+      <div className="board-split board">
         <div className="board-pane">
           <Card
             title={`Series Board - ${state.series.config.format.toUpperCase()} - Fearless ${state.series.config.fearlessMode}`}

@@ -98,7 +98,7 @@ export const toPosix = (p) => p.split(sep).join("/");
 export const sha256File = (abs) => createHash("sha256").update(readFileSync(abs)).digest("hex");
 
 export const MEDIA_MANIFEST = "docs/media-manifest.json";
-export const MEDIA_DIRS = ["docs/screens/", "docs/demo/"];
+export const MEDIA_DIRS = ["docs/screens/", "docs/screenshots/", "docs/demo/"];
 
 function* walkFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -108,7 +108,7 @@ function* walkFiles(dir) {
   }
 }
 
-/** Every file under docs/screens and docs/demo must be pinned (sha256 + size) in docs/media-manifest.json, and nothing in the manifest may be missing. */
+/** Every file under docs/screens, docs/screenshots and docs/demo must be pinned (sha256 + size) in docs/media-manifest.json, and nothing in the manifest may be missing. */
 export function mediaManifestViolations(root) {
   const violations = [];
   const manifestPath = join(root, MEDIA_MANIFEST);

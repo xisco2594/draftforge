@@ -118,8 +118,9 @@ export function DataImportView() {
           </div>
         )}
         {result && !result.ok && (
-          <div className="alert alert-red" role="alert" data-testid="import-errors">
+          <div className="alert alert-red empty-state-error" role="alert" data-testid="import-errors">
             <strong>Import rejected: {result.issues.length + result.hiddenIssueCount} problem(s). Nothing was changed.</strong>
+            <p>Fix the listed lines, or download a sample file and import that instead.</p>
             <ul>
               {keyIssues(result.issues).map(({ issue: i, key }) => (
                 <li key={key}>

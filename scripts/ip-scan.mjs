@@ -2,7 +2,7 @@
 /**
  * DraftForge IP scan (spec section 4, anti-copyright).
  * Fails (exit 1) when the project contains:
- *  - raster images (.png .jpg .jpeg .webp .gif .ico) outside docs/screens/, or video/audio outside docs/demo/
+ *  - raster images (.png .jpg .jpeg .webp .gif .ico) outside docs/screens/ and docs/screenshots/, or video/audio outside docs/demo/
  *  - static .svg files (champion glyphs must be generated in code by src/synth/glyph.ts)
  *  - inline SVG markup (only src/synth/glyph.ts may contain it), data:image URIs or image url() references in any scanned text file
  *  - real Riot champion names, professional player handles or team names in any scanned text file (deny-list in scripts/guard-rules.mjs;
@@ -11,7 +11,7 @@
  *  - text files too large to scan (> 2 MB) outside dist/ (dist/ is build output: its text is not scanned, its file types still are)
  * Scanned text extensions: see TEXT_EXT. Binary files other than the media types above are not inspected. The scripts and tests of the
  * guards themselves are scanned like any other file.
- *  - media (docs/screens, docs/demo) that is not pinned by hash in docs/media-manifest.json, or whose hash changed
+ *  - media (docs/screens, docs/screenshots, docs/demo) that is not pinned by hash in docs/media-manifest.json, or whose hash changed
  * Usage: node scripts/ip-scan.mjs [--root <dir>]
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -21,7 +21,7 @@ import { GRID_FILENAME, GRID_FOLDERS, MAX_TEXT_SCAN_BYTES, extOf, mediaManifestV
 const RASTER = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"]);
 const MOTION = new Set([".mp4", ".webm", ".mov", ".avi", ".mkv", ".m4v", ".mp3", ".wav", ".ogg", ".flac", ".m4a"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", ".vite", "coverage"]);
-const RASTER_ALLOWED_PREFIX = "docs/screens/";
+const RASTER_ALLOWED_PREFIXES = ["docs/screens/", "docs/screenshots/"];
 const MOTION_ALLOWED_PREFIX = "docs/demo/";
 /** The only file allowed to contain SVG markup, because it generates the champion glyphs at runtime. Every other check still applies to it. */
 const GENERATOR_ALLOWLIST = new Set(["src/synth/glyph.ts"]);
@@ -63,8 +63,8 @@ function scan(root) {
       violations.push(`${rel}: file name matches *grid*.json / *grid*.jsonl / *grid*.csv (keep GRID data under .local-data/, never in the project tree)`);
       continue;
     }
-    if (RASTER.has(ext) && !rel.startsWith(RASTER_ALLOWED_PREFIX)) {
-      violations.push(`${rel}: raster image outside docs/screens/`);
+    if (RASTER.has(ext) && !RASTER_ALLOWED_PREFIXES.some((prefix) => rel.startsWith(prefix))) {
+      violations.push(`${rel}: raster image outside docs/screens/ or docs/screenshots/`);
       continue;
     }
     if (MOTION.has(ext) && !rel.startsWith(MOTION_ALLOWED_PREFIX)) {

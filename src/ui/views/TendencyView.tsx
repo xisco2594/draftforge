@@ -84,17 +84,22 @@ function RateTable({
   label,
   onEvidence,
   glyph,
+  emptyHint = "Widen Patch, Side, Game phase or Role to see rival tendencies again.",
 }: {
   title: string;
   rows: readonly RankedTendency[];
   label: (key: string) => string;
   onEvidence: (e: Evidence, trigger: HTMLElement) => void;
   glyph?: (key: string) => React.ReactNode;
+  emptyHint?: string;
 }) {
   return (
     <Card title={title}>
       {rows.length === 0 ? (
-        <p className="muted">No data for the current filters.</p>
+        <div className="empty-state">
+          <strong>No data for the current filters.</strong>
+          <p>{emptyHint}</p>
+        </div>
       ) : (
         <TableScroll label={title}>
           <table className="data">
@@ -141,11 +146,24 @@ function RateTable({
   );
 }
 
-function ShiftTable({ title, rows, label }: { title: string; rows: readonly FearlessShiftEntry[]; label: (key: string) => string }) {
+function ShiftTable({
+  title,
+  rows,
+  label,
+  emptyHint = "Widen Patch, Side, Game phase or Role to see rival tendencies again.",
+}: {
+  title: string;
+  rows: readonly FearlessShiftEntry[];
+  label: (key: string) => string;
+  emptyHint?: string;
+}) {
   return (
     <Card title={title}>
       {rows.length === 0 ? (
-        <p className="muted">No data for the current filters.</p>
+        <div className="empty-state">
+          <strong>No data for the current filters.</strong>
+          <p>{emptyHint}</p>
+        </div>
       ) : (
         <TableScroll label={title}>
           <table className="data">
@@ -198,11 +216,11 @@ export function TendencyView() {
   const shiftChamps = report.championShiftG1VsLate.filter((e) => f.role === "all" || roleOf(e.key) === f.role).slice(0, 8);
 
   return (
-    <div className="stack">
+    <div className="stack tendency-panel">
       <Card title={`Tendency Panel: ${teamName(ds, state.rivalTeamId)}`}>
         <p className="muted">
           Evidence: {report.gamesPlayed} games in {report.seriesPlayed} series (G1: {report.game1Count}, G3+: {report.lateGamesCount}). Every rate shows its sample size n and a 95% Wilson interval; rows with n &lt; 8 are flagged
-          "low n".
+          "low n". Open a series count to read the supporting drafts.
         </p>
         <div className="filters">
           <label>
@@ -267,10 +285,21 @@ export function TendencyView() {
       />
       <div className="two-col">
         <RateTable title="First-round bans made" rows={report.firstRoundBansMade.filter((b) => f.role === "all" || roleOf(b.key) === f.role).slice(0, 8)} label={champLabel} onEvidence={openEvidence} />
-        <RateTable title="Archetype of picks (share of games)" rows={report.archetypePicks.slice(0, 7)} label={(k) => k} onEvidence={openEvidence} />
+        <RateTable
+          title="Archetype of picks (share of games)"
+          rows={report.archetypePicks.slice(0, 7)}
+          label={(k) => k}
+          onEvidence={openEvidence}
+          emptyHint="Widen Patch, Side or Game phase to see archetype tendencies again. The Role filter does not apply to this table."
+        />
       </div>
       <div className="two-col">
-        <ShiftTable title="Archetype shift: Game 1 vs Game 3+" rows={report.archetypeShiftG1VsLate.slice(0, 7)} label={(k) => k} />
+        <ShiftTable
+          title="Archetype shift: Game 1 vs Game 3+"
+          rows={report.archetypeShiftG1VsLate.slice(0, 7)}
+          label={(k) => k}
+          emptyHint="Widen Patch, Side or Game phase to see archetype shifts again. The Role filter does not apply to this table."
+        />
         <ShiftTable title="Champion shift: Game 1 vs Game 3+" rows={shiftChamps} label={champLabel} />
       </div>
       {evidence && <EvidenceDrawer evidence={evidence} openerRef={evidenceOpenerRef} onClose={() => setEvidence(null)} />}

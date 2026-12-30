@@ -9,15 +9,18 @@ export function Glyph({
   champion,
   size = 36,
   decorative = false,
+  className,
 }: {
   champion: Pick<Champion, "id" | "name" | "primaryRole">;
   size?: number;
   /** Hide from assistive tech when the champion name is already rendered next to the glyph (avoids announcing it twice). */
   decorative?: boolean;
+  className?: string;
 }) {
   const svg = useMemo(() => renderChampionGlyphSvg(champion, size), [champion, size]);
   // biome-ignore lint/security/noDangerouslySetInnerHtml: the SVG is generated in code by renderChampionGlyphSvg and every user-supplied string (champion name) goes through escapeXml in src/synth/glyph.ts.
-  return <span className="glyph" style={{ width: size, height: size }} {...(decorative ? { "aria-hidden": true } : {})} dangerouslySetInnerHTML={{ __html: svg }} />;
+  const classes = ["glyph", className].filter(Boolean).join(" ");
+  return <span className={classes} style={{ width: size, height: size }} aria-hidden={decorative ? true : undefined} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export function Bar({
@@ -115,6 +118,26 @@ export function PreviewPre({ label, testId, children }: { label: string; testId:
     <pre ref={ref} className="preview" data-testid={testId} tabIndex={scrolls ? 0 : undefined} role="region" aria-label={label}>
       {children}
     </pre>
+  );
+}
+
+/** Scrollable report preview: same keyboard contract as PreviewPre. */
+export function ScrollRegion({
+  label,
+  className,
+  testId,
+  children,
+}: {
+  label: string;
+  className?: string;
+  testId?: string;
+  children: ReactNode;
+}) {
+  const [ref, scrolls] = useOverflows<HTMLElement>();
+  return (
+    <article ref={ref} className={className} data-testid={testId} tabIndex={scrolls ? 0 : undefined} role="region" aria-label={label}>
+      {children}
+    </article>
   );
 }
 

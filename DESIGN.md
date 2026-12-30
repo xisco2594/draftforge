@@ -1,6 +1,6 @@
 # DraftForge — DESIGN.md
 
-Dark-mode OKLCH design system and layout specification for DraftForge.
+Dark-mode OKLCH design system and layout specification for DraftForge. Concrete judge-facing values for the 29 Dec 2026 polish pass are in [docs/design-spec.md](docs/design-spec.md).
 
 ## Surface & Text Tokens (OKLCH Dark Mode)
 - `--bg: oklch(0.16 0.01 260)` (canvas)
